@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de Estoque</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Controle de Estoque</h1>
+        <p>Gerenciamento de produtos</p>
+    </header>
+
+    <main>
+        <section class="cadastro">
+            <h2>Cadastrar produto</h2>
+
+            <input id="produto" type="text"
+                placeholder="Nome do produto">
+
+            <input id="quantidade" type="number"
+                placeholder="Quantidade">
+
+            <button onclick="adicionarProduto()">
+                Adicionar produto
+            </button>
+        </section>
+
+        <section class="estoque">
+            <h2>Produtos cadastrados</h2>
+            <ul id="lista"></ul>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
