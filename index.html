@@ -259,7 +259,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   
 <script>
-  const SUPABASE_URL = "https://vuzsjdwwnowpcxuyyyiz.supabase.co/rest/v1/";
+const SUPABASE_URL = "https://vuzsjdwwnowpcxuyyyiz.supabase.co";
   const SUPABASE_KEY = "sb_publishable_yQIMPEo3pfm_Rv8fH-sZ4A_F69ecHy6";
 
   const supabaseClient = window.supabase.createClient(
@@ -916,7 +916,7 @@ async function cadastrarCliente() {
     password: senha,
     options: {
       data: { nome, telefone },
-      emailRedirectTo: "https://joaoufcpereira-pixel.github.io/site-empresa-agricola/"
+     emailRedirectTo: "https://joaoufcpereira-pixel.github.io/controle-estoque/"
     }
   });
 
@@ -952,7 +952,7 @@ async function recuperarSenha() {
   }
 
   const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
-    redirectTo: "https://joaoufcpereira-pixel.github.io/site-empresa-agricola/"
+   redirectTo: "https://joaoufcpereira-pixel.github.io/controle-estoque/"
   });
 
   mensagemAuth(error
