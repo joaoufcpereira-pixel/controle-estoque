@@ -848,6 +848,118 @@ let produtos = carregarDados(
   atualizarContador();
 </script>
 
+<!-- ÁREA DE LOGIN E CADASTRO DA AGROTECH -->
+<div id="area-autenticacao" style="display:none;">
+  <div id="tela-login">
+    <h2>Entrar na AgroTech</h2>
+    <input type="email" id="login-email" placeholder="Seu e-mail">
+    <input type="password" id="login-senha" placeholder="Sua senha">
+    <button onclick="fazerLogin()">Entrar</button>
+    <p>Não tem conta? <button onclick="mostrarCadastro()">Criar conta</button></p>
+    <button onclick="recuperarSenha()">Esqueci minha senha</button>
+  </div>
+
+  <div id="tela-cadastro" style="display:none;">
+    <h2>Criar conta</h2>
+    <input type="text" id="cadastro-nome" placeholder="Nome completo">
+    <input type="tel" id="cadastro-telefone" placeholder="Telefone">
+    <input type="email" id="cadastro-email" placeholder="E-mail">
+    <input type="password" id="cadastro-senha" placeholder="Senha">
+    <input type="password" id="cadastro-confirmar" placeholder="Confirmar senha">
+    <button onclick="cadastrarCliente()">Criar minha conta</button>
+    <p>Já tem conta? <button onclick="mostrarLogin()">Voltar ao login</button></p>
+  </div>
+</div>
+
+<p id="auth-mensagem"></p>
+
+<script>
+function mostrarCadastro() {
+  document.getElementById("area-autenticacao").style.display = "block";
+  document.getElementById("tela-login").style.display = "none";
+  document.getElementById("tela-cadastro").style.display = "block";
+}
+
+function mostrarLogin() {
+  document.getElementById("area-autenticacao").style.display = "block";
+  document.getElementById("tela-login").style.display = "block";
+  document.getElementById("tela-cadastro").style.display = "none";
+}
+
+function mensagemAuth(texto) {
+  document.getElementById("auth-mensagem").textContent = texto;
+}
+
+async function cadastrarCliente() {
+  const nome = document.getElementById("cadastro-nome").value.trim();
+  const telefone = document.getElementById("cadastro-telefone").value.trim();
+  const email = document.getElementById("cadastro-email").value.trim();
+  const senha = document.getElementById("cadastro-senha").value;
+  const confirmar = document.getElementById("cadastro-confirmar").value;
+
+  if (!nome || !telefone || !email || !senha) {
+    return mensagemAuth("Preencha todos os campos.");
+  }
+
+  if (senha.length < 8) {
+    return mensagemAuth("A senha precisa ter pelo menos 8 caracteres.");
+  }
+
+  if (senha !== confirmar) {
+    return mensagemAuth("As senhas não são iguais.");
+  }
+
+  const { data, error } = await supabaseClient.auth.signUp({
+    email,
+    password: senha,
+    options: {
+      data: { nome, telefone },
+      emailRedirectTo: "https://joaoufcpereira-pixel.github.io/site-empresa-agricola/"
+    }
+  });
+
+  if (error) return mensagemAuth(error.message);
+
+  mensagemAuth(
+    data.session
+      ? "Conta criada! Você já pode acessar a loja."
+      : "Conta criada! Confira seu e-mail para confirmar o cadastro."
+  );
+}
+
+async function fazerLogin() {
+  const email = document.getElementById("login-email").value.trim();
+  const senha = document.getElementById("login-senha").value;
+
+  const { error } = await supabaseClient.auth.signInWithPassword({
+    email,
+    password: senha
+  });
+
+  if (error) return mensagemAuth(error.message);
+
+  mensagemAuth("Login realizado com sucesso!");
+  location.reload();
+}
+
+async function recuperarSenha() {
+  const email = document.getElementById("login-email").value.trim();
+
+  if (!email) {
+    return mensagemAuth("Digite seu e-mail primeiro.");
+  }
+
+  const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+    redirectTo: "https://joaoufcpereira-pixel.github.io/site-empresa-agricola/"
+  });
+
+  mensagemAuth(error
+    ? error.message
+    : "Se o e-mail estiver cadastrado, você receberá as instruções de recuperação."
+  );
+}
+</script>
+
 </body>
 </html>
 
