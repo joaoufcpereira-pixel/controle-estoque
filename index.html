@@ -221,12 +221,63 @@ if(!encontrados.length){lista.innerHTML='<p class="vazio">Nenhuma peça encontra
 lista.innerHTML=encontrados.map(p=>`<article class="produto"><h3>${escapar(p.nome)}</h3><p class="codigo">Código: ${escapar(p.codigo)}</p><p class="codigo">${escapar(p.categoria)}</p><p class="preco">${p.preco===null?"Preço sob consulta":moeda(p.preco)}</p><p class="estoque">${p.estoque>0?p.estoque+" unidade(s) disponíveis":"Estoque não informado ou indisponível"}</p><div class="produto-acoes"><button class="btn btn-verde" ${p.estoque<=0?"disabled":""} onclick="adicionarCarrinho(${p.id})">Adicionar ao carrinho</button><button class="btn btn-contorno" ${p.estoque<=0?"disabled":""} onclick="comprarAgora(${p.id})">Comprar agora</button></div></article>`).join("");
 }
 function atualizarContador(){document.getElementById("contador-carrinho").textContent=carrinho.reduce((s,x)=>s+x.quantidade,0)}
-function adicionarCarrinho(id){
+
+async function adicionarCarrinho(id){
+  const {data:{session}} = await supabaseClient.auth.getSession();
+
+  if(!session){
+    alert("Para adicionar peças ao carrinho, você precisa entrar na sua conta.");
+
+    abrirMinhaConta();
+    return;
+  }
+
+  const p = produtos.find(x => x.id === id);
+
+  if(!p || p.estoque <= 0){
+    alert("Essa peça está sem estoque cadastrado.");
+    return;
+  }
+
+  const item = carrinho.find(x => x.id === id);
+
+  if(item){
+    if(item.quantidade >= p.estoque){
+      alert("Você já adicionou toda a quantidade disponível.");
+      return;
+    }
+    item.quantidade++;
+  }else{
+    carrinho.push({id, quantidade:1});
+  }
+
+  salvarCarrinho();
+  atualizarContador();
+
+  alert("Peça adicionada ao carrinho!");
+}
+
 const p=produtos.find(x=>x.id===id);if(!p||p.estoque<=0){alert("Essa peça está sem estoque cadastrado.");return}
 const item=carrinho.find(x=>x.id===id);if(item){if(item.quantidade>=p.estoque){alert("Você já adicionou toda a quantidade disponível.");return}item.quantidade++}else carrinho.push({id,quantidade:1});
 salvarCarrinho();atualizarContador();alert("Peça adicionada ao carrinho!");
 }
-function comprarAgora(id){carrinho=[];salvarCarrinho();adicionarCarrinho(id);abrirCarrinho()}
+
+async function comprarAgora(id){
+  const {data:{session}} = await supabaseClient.auth.getSession();
+
+  if(!session){
+    alert("Entre na sua conta para comprar peças.");
+    abrirMinhaConta();
+    return;
+  }
+
+  carrinho = [];
+  salvarCarrinho();
+
+  await adicionarCarrinho(id);
+  abrirCarrinho();
+}
+carrinho=[];salvarCarrinho();adicionarCarrinho(id);abrirCarrinho()}
 function abrirCarrinho(){mostrarCarrinho();abrirModal("modal-carrinho")}
 function mostrarCarrinho(){
 const area=document.getElementById("itens-carrinho"),totalArea=document.getElementById("total-carrinho");
