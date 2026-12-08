@@ -1,943 +1,207 @@
-
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AgroTech | Peças e Mecânica Agrícola</title>
-  <style>
-    :root {
-      --verde: #176b37;
-      --verde-escuro: #104d29;
-      --verde-claro: #eaf5ed;
-      --fundo: #f5f7f5;
-      --texto: #26332a;
-      --borda: #dce5dd;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: Arial, sans-serif;
-      background: var(--fundo);
-      color: var(--texto);
-      line-height: 1.6;
-    }
-    button, input, select { font: inherit; }
-    button { cursor: pointer; }
-    a { color: inherit; text-decoration: none; }
-
-    header {
-      background: var(--verde-escuro);
-      color: white;
-      padding: 14px 6%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 18px;
-      flex-wrap: wrap;
-      position: sticky;
-      top: 0;
-      z-index: 10;
-    }
-    .logo { font-size: 25px; font-weight: bold; }
-    .logo span { color: #a8e6b8; }
-    nav { display: flex; gap: 18px; flex-wrap: wrap; }
-    nav a { font-weight: bold; }
-    nav a:hover { color: #a8e6b8; }
-
-    .header-actions { display: flex; gap: 9px; flex-wrap: wrap; }
-    .btn {
-      border: 0;
-      border-radius: 7px;
-      padding: 11px 15px;
-      font-weight: bold;
-      display: inline-block;
-      text-align: center;
-    }
-    .btn-verde { background: var(--verde); color: white; }
-    .btn-verde:hover { background: var(--verde-escuro); }
-    .btn-claro { background: white; color: var(--verde-escuro); }
-    .btn-contorno { background: transparent; border: 1px solid var(--verde); color: var(--verde); }
-    .btn-perigo { background: #b52d2d; color: white; }
-    .btn:disabled { opacity: .5; cursor: not-allowed; }
-
-    .hero {
-      min-height: 390px;
-      padding: 75px 8%;
-      color: white;
-      display: flex;
-      align-items: center;
-      background:
-        linear-gradient(90deg, rgba(8,45,22,.88), rgba(8,45,22,.25)),
-        url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1600&q=85")
-        center/cover;
-    }
-    .hero div { max-width: 620px; }
-    .hero h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.15; margin-bottom: 16px; }
-    .hero p { font-size: 18px; margin-bottom: 24px; }
-
-    section { padding: 55px 7%; }
-    .secao-titulo { text-align: center; margin-bottom: 28px; }
-    .secao-titulo h2 { color: var(--verde-escuro); font-size: 30px; }
-    .secao-titulo p { color: #647168; }
-
-    .sobre, .contato { background: white; }
-    .sobre-conteudo { max-width: 850px; margin: auto; text-align: center; }
-
-    .servicos {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 20px;
-    }
-    .servico {
-      background: white;
-      border: 1px solid var(--borda);
-      padding: 25px;
-      border-radius: 12px;
-      text-align: center;
-      box-shadow: 0 3px 12px #00000008;
-    }
-    .servico h3 { color: var(--verde); margin-bottom: 8px; }
-
-    .catalogo-topo {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 15px;
-      flex-wrap: wrap;
-      margin-bottom: 22px;
-    }
-    .pesquisa {
-      width: 100%;
-      max-width: 440px;
-      padding: 13px;
-      border: 1px solid var(--borda);
-      border-radius: 8px;
-      background: white;
-    }
-    .produtos {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
-      gap: 20px;
-    }
-    .produto {
-      background: white;
-      border: 1px solid var(--borda);
-      border-radius: 12px;
-      padding: 20px;
-      box-shadow: 0 3px 12px #00000008;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-    .produto h3 { color: var(--verde-escuro); font-size: 19px; }
-    .codigo { color: #637269; font-size: 14px; }
-    .preco { font-size: 19px; font-weight: bold; color: var(--verde); }
-    .estoque { font-size: 14px; color: #526258; }
-    .produto-acoes { display: grid; gap: 8px; margin-top: auto; padding-top: 8px; }
-    .produto-acoes button { width: 100%; }
-
-    .vazio {
-      text-align: center;
-      padding: 25px;
-      color: #65736a;
-      grid-column: 1 / -1;
-    }
-
-    footer {
-      background: var(--verde-escuro);
-      color: white;
-      text-align: center;
-      padding: 25px;
-    }
-
-    .flutuante {
-      position: fixed;
-      right: 20px;
-      bottom: 20px;
-      z-index: 8;
-      background: #20a957;
-      color: white;
-      border-radius: 30px;
-      padding: 13px 18px;
-      font-weight: bold;
-      box-shadow: 0 4px 14px #0003;
-    }
-
-    .modal-fundo {
-      position: fixed;
-      inset: 0;
-      background: #0009;
-      z-index: 20;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 15px;
-    }
-    .modal-fundo.aberto { display: flex; }
-    .auth-modal {
-  max-width: 430px;
-}
-
-.auth-modal input {
-  width: 100%;
-  padding: 12px;
-  margin: 7px 0 12px;
-  border: 1px solid var(--borda);
-  border-radius: 7px;
-}
-
-.auth-modal button {
-  margin-top: 5px;
-}
-
-.auth-acoes {
-  display: grid;
-  gap: 10px;
-}
-
-.auth-acoes button {
-  width: 100%;
-}
-
-.auth-links {
-  text-align: center;
-  margin-top: 14px;
-}
-
-.auth-links button {
-  background: none;
-  border: 0;
-  color: var(--verde);
-  text-decoration: underline;
-}
-    .modal {
-      background: white;
-      width: 100%;
-      max-width: 720px;
-      max-height: 90vh;
-      overflow-y: auto;
-      border-radius: 13px;
-      padding: 23px;
-    }
-    .modal-cabecalho {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-    .fechar {
-      border: 0;
-      background: #edf1ed;
-      border-radius: 7px;
-      padding: 7px 12px;
-      font-size: 20px;
-    }
-
-    .item-carrinho {
-      border-bottom: 1px solid var(--borda);
-      padding: 14px 0;
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 12px;
-    }
-    .quantidade {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      margin-top: 8px;
-    }
-    .quantidade button {
-      border: 1px solid var(--borda);
-      background: white;
-      border-radius: 5px;
-      padding: 3px 10px;
-    }
-    .total { font-size: 20px; font-weight: bold; margin: 18px 0; }
-    .campo { display: grid; gap: 5px; margin-bottom: 13px; }
-    .campo input, .campo select {
-      width: 100%;
-      padding: 11px;
-      border: 1px solid var(--borda);
-      border-radius: 7px;
-      background: white;
-    }
-    .aviso {
-      background: #fff6df;
-      border: 1px solid #f0dfae;
-      padding: 12px;
-      border-radius: 8px;
-      font-size: 14px;
-      margin-bottom: 15px;
-    }
-    .admin-lista { margin-top: 20px; }
-    .admin-produto {
-      border-bottom: 1px solid var(--borda);
-      padding: 12px 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    @media (max-width: 650px) {
-      header { justify-content: center; }
-      nav { justify-content: center; }
-      .header-actions { justify-content: center; }
-      .hero { min-height: 340px; padding: 55px 7%; }
-      section { padding: 42px 5%; }
-    }
-  </style>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgroTech | Peças e Mecânica Agrícola</title>
+<style>
+:root{--verde:#176b37;--escuro:#104d29;--fundo:#f5f7f5;--texto:#26332a;--borda:#dce5dd}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{font-family:Arial,sans-serif;background:var(--fundo);color:var(--texto);line-height:1.6}
+button,input{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}
+header{background:var(--escuro);color:#fff;padding:14px 6%;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;position:sticky;top:0;z-index:10}
+.logo{font-size:25px;font-weight:bold}.logo span{color:#a8e6b8}nav{display:flex;gap:18px;flex-wrap:wrap}nav a{font-weight:bold}nav a:hover{color:#a8e6b8}
+.header-actions{display:flex;gap:9px;flex-wrap:wrap}.btn{border:0;border-radius:7px;padding:11px 15px;font-weight:bold;display:inline-block;text-align:center}
+.btn-verde{background:var(--verde);color:white}.btn-verde:hover{background:var(--escuro)}.btn-claro{background:white;color:var(--escuro)}
+.btn-contorno{background:transparent;border:1px solid var(--verde);color:var(--verde)}.btn-perigo{background:#b52d2d;color:white}.btn:disabled{opacity:.5;cursor:not-allowed}
+.hero{min-height:390px;padding:75px 8%;color:white;display:flex;align-items:center;background:linear-gradient(90deg,rgba(8,45,22,.88),rgba(8,45,22,.25)),url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1600&q=85") center/cover}
+.hero div{max-width:620px}.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.15;margin-bottom:16px}.hero p{font-size:18px;margin-bottom:24px}
+section{padding:55px 7%}.secao-titulo{text-align:center;margin-bottom:28px}.secao-titulo h2{color:var(--escuro);font-size:30px}.secao-titulo p{color:#647168}
+.sobre,.contato{background:white}.sobre-conteudo{max-width:850px;margin:auto;text-align:center}
+.servicos{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}.servico{background:white;border:1px solid var(--borda);padding:25px;border-radius:12px;text-align:center;box-shadow:0 3px 12px #00000008}.servico h3{color:var(--verde);margin-bottom:8px}
+.catalogo-topo{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:22px}
+.pesquisa{width:100%;max-width:440px;padding:13px;border:1px solid var(--borda);border-radius:8px;background:white}
+.produtos{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:20px}.produto{background:white;border:1px solid var(--borda);border-radius:12px;padding:20px;box-shadow:0 3px 12px #00000008;display:flex;flex-direction:column;gap:9px}
+.produto h3{color:var(--escuro);font-size:19px}.codigo{color:#637269;font-size:14px}.preco{font-size:19px;font-weight:bold;color:var(--verde)}.estoque{font-size:14px;color:#526258}.produto-acoes{display:grid;gap:8px;margin-top:auto;padding-top:8px}.produto-acoes button{width:100%}
+.vazio{text-align:center;padding:25px;color:#65736a;grid-column:1/-1}footer{background:var(--escuro);color:white;text-align:center;padding:25px}
+.flutuante{position:fixed;right:20px;bottom:20px;z-index:8;background:#20a957;color:white;border-radius:30px;padding:13px 18px;font-weight:bold;box-shadow:0 4px 14px #0003}
+.modal-fundo{position:fixed;inset:0;background:#0009;z-index:20;display:none;align-items:center;justify-content:center;padding:15px}.modal-fundo.aberto{display:flex}
+.modal{background:white;width:100%;max-width:720px;max-height:90vh;overflow-y:auto;border-radius:13px;padding:23px}
+.modal-cabecalho{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.fechar{border:0;background:#edf1ed;border-radius:7px;padding:7px 12px;font-size:20px}
+.auth-modal{max-width:430px}.auth-modal input{width:100%;padding:12px;margin:7px 0 12px;border:1px solid var(--borda);border-radius:7px}.auth-acoes{display:grid;gap:10px}.auth-acoes button{width:100%}
+.auth-links{text-align:center;margin-top:14px}.auth-links button{background:none;border:0;color:var(--verde);text-decoration:underline;margin:4px}
+#auth-mensagem{margin-top:14px;color:var(--escuro);overflow-wrap:anywhere}
+.item-carrinho{border-bottom:1px solid var(--borda);padding:14px 0;display:grid;grid-template-columns:1fr auto;gap:12px}
+.quantidade{display:flex;align-items:center;gap:9px;margin-top:8px;flex-wrap:wrap}.quantidade button{border:1px solid var(--borda);background:white;border-radius:5px;padding:3px 10px}
+.total{font-size:20px;font-weight:bold;margin:18px 0}.campo{display:grid;gap:5px;margin-bottom:13px}.campo input{width:100%;padding:11px;border:1px solid var(--borda);border-radius:7px;background:white}
+.aviso{background:#fff6df;border:1px solid #f0dfae;padding:12px;border-radius:8px;font-size:14px;margin-bottom:15px}
+.admin-lista{margin-top:20px}.admin-produto{border-bottom:1px solid var(--borda);padding:12px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:650px){header{justify-content:center}nav,.header-actions{justify-content:center}.hero{min-height:340px;padding:55px 7%}section{padding:42px 5%}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL = "https://vuzsjdwwnowpcxuyyyiz.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_yQIMPEo3pfm_Rv8fH-sZ4A_F69ecHy6";
-
-  const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-  );
+const SUPABASE_URL="https://vuzsjdwwnowpcxuyyyiz.supabase.co";
+const SUPABASE_KEY="sb_publishable_yQIMPEo3pfm_Rv8fH-sZ4A_F69ecHy6";
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 </script>
-
 </head>
-
 <body>
-
 <header>
-  <a class="logo" href="#inicio">Agro<span>Tech</span></a>
-  <nav>
-    <a href="#inicio">Início</a>
-    <a href="#empresa">Empresa</a>
-    <a href="#servicos">Serviços</a>
-    <a href="#produtos">Produtos</a>
-    <a href="#contato">Contato</a>
-  </nav>
-  <div class="header-actions">
-    <button class="btn btn-claro" onclick="abrirCarrinho()">
-      🛒 Carrinho (<span id="contador-carrinho">0</span>)
-    </button>
-    <button class="btn btn-claro" onclick="abrirMinhaConta()">Minha conta</button>
-    <button class="btn btn-claro" onclick="abrirAdmin()">Painel</button>
-  </div>
+<a class="logo" href="#inicio">Agro<span>Tech</span></a>
+<nav><a href="#inicio">Início</a><a href="#empresa">Empresa</a><a href="#servicos">Serviços</a><a href="#produtos">Produtos</a><a href="#contato">Contato</a></nav>
+<div class="header-actions">
+<button class="btn btn-claro" onclick="abrirMinhaConta()">Minha conta</button>
+<button class="btn btn-claro" onclick="abrirCarrinho()">🛒 Carrinho (<span id="contador-carrinho">0</span>)</button>
+<button class="btn btn-claro" onclick="abrirAdmin()">Painel</button>
+</div>
 </header>
-
 <main>
-  <section class="hero" id="inicio">
-    <div>
-      <h1>Força e confiança para o campo</h1>
-      <p>Peças e mecânica agrícola para manter sua produção em movimento.</p>
-      <a class="btn btn-claro" href="#produtos">Conheça nossos produtos</a>
-    </div>
-  </section>
-
-  <section class="sobre" id="empresa">
-    <div class="sobre-conteudo">
-      <div class="secao-titulo">
-        <h2>Sobre nossa empresa</h2>
-      </div>
-      <p>
-        Somos especializados em peças e mecânica agrícola, oferecendo
-        soluções para ajudar a manter máquinas e equipamentos do campo
-        em funcionamento.
-      </p>
-    </div>
-  </section>
-
-  <section id="servicos">
-    <div class="secao-titulo">
-      <h2>Nossos serviços</h2>
-      <p>Soluções para o dia a dia no campo.</p>
-    </div>
-    <div class="servicos">
-      <article class="servico">
-        <h3>Peças Agrícolas</h3>
-        <p>Peças para máquinas e equipamentos agrícolas.</p>
-      </article>
-      <article class="servico">
-        <h3>Mecânica Agrícola</h3>
-        <p>Serviços e manutenção para equipamentos agrícolas.</p>
-      </article>
-    </div>
-  </section>
-
-  <section id="produtos">
-    <div class="secao-titulo">
-      <h2>Catálogo de peças</h2>
-      <p>Pesquise pelo código ou nome da peça e adicione ao carrinho.</p>
-    </div>
-    <div class="catalogo-topo">
-      <input
-        class="pesquisa"
-        id="pesquisar"
-        type="search"
-        placeholder="Pesquisar código ou nome da peça..."
-        oninput="mostrarProdutos()"
-      >
-      <button class="btn btn-verde" onclick="abrirCarrinho()">
-        Ver carrinho
-      </button>
-    </div>
-    <div class="produtos" id="lista-produtos"></div>
-  </section>
-
-  <section class="contato" id="contato">
-    <div class="secao-titulo">
-      <h2>Entre em contato</h2>
-      <p>Fale com a AgroTech e consulte nossas peças e serviços.</p>
-    </div>
-    <div style="text-align:center">
-      <a class="btn btn-verde" href="https://wa.me/5544997605288" target="_blank" rel="noopener">
-        Conversar pelo WhatsApp
-      </a>
-    </div>
-  </section>
+<section class="hero" id="inicio"><div><h1>Força e confiança para o campo</h1><p>Peças e mecânica agrícola para manter sua produção em movimento.</p><a class="btn btn-claro" href="#produtos">Conheça nossos produtos</a></div></section>
+<section class="sobre" id="empresa"><div class="sobre-conteudo"><div class="secao-titulo"><h2>Sobre nossa empresa</h2></div><p>Somos especializados em peças e mecânica agrícola, oferecendo soluções para ajudar a manter máquinas e equipamentos do campo em funcionamento.</p></div></section>
+<section id="servicos"><div class="secao-titulo"><h2>Nossos serviços</h2><p>Soluções para o dia a dia no campo.</p></div><div class="servicos"><article class="servico"><h3>Peças Agrícolas</h3><p>Peças para máquinas e equipamentos agrícolas.</p></article><article class="servico"><h3>Mecânica Agrícola</h3><p>Serviços e manutenção para equipamentos agrícolas.</p></article></div></section>
+<section id="produtos"><div class="secao-titulo"><h2>Catálogo de peças</h2><p>Pesquise pelo código ou nome da peça e adicione ao carrinho.</p></div><div class="catalogo-topo"><input class="pesquisa" id="pesquisar" type="search" placeholder="Pesquisar código ou nome da peça..." oninput="mostrarProdutos()"><button class="btn btn-verde" onclick="abrirCarrinho()">Ver carrinho</button></div><div class="produtos" id="lista-produtos"></div></section>
+<section class="contato" id="contato"><div class="secao-titulo"><h2>Entre em contato</h2><p>Fale com a AgroTech e consulte nossas peças e serviços.</p></div><div style="text-align:center"><a class="btn btn-verde" href="https://wa.me/5544997605288" target="_blank" rel="noopener">Conversar pelo WhatsApp</a></div></section>
 </main>
+<footer><p><strong>AgroTech — Peças e Mecânica Agrícola</strong></p><p>Força e confiança para o campo.</p></footer>
+<a class="flutuante" href="https://wa.me/5544997605288" target="_blank" rel="noopener">WhatsApp</a>
 
-<footer>
-  <p><strong>AgroTech — Peças e Mecânica Agrícola</strong></p>
-  <p>Força e confiança para o campo.</p>
-</footer>
+<!-- Janela Minha Conta: os campos e IDs aparecem uma única vez neste arquivo -->
+<div class="modal-fundo" id="modal-conta" onclick="fecharFundo(event,'modal-conta')">
+<div class="modal auth-modal" onclick="event.stopPropagation()">
+<div class="modal-cabecalho"><h2>Minha conta</h2><button class="fechar" onclick="fecharModal('modal-conta')">×</button></div>
+<div id="tela-login"><h3>Entrar na AgroTech</h3>
+<input type="email" id="login-email" placeholder="Seu e-mail" autocomplete="email">
+<input type="password" id="login-senha" placeholder="Sua senha" autocomplete="current-password">
+<div class="auth-acoes"><button class="btn btn-verde" onclick="fazerLogin()">Entrar</button></div>
+<div class="auth-links"><p>Não tem conta?</p><button onclick="mostrarCadastro()">Criar minha conta</button><br><button onclick="recuperarSenha()">Esqueci minha senha</button></div></div>
+<div id="tela-cadastro" style="display:none"><h3>Criar conta</h3>
+<input type="text" id="cadastro-nome" placeholder="Nome completo" autocomplete="name">
+<input type="tel" id="cadastro-telefone" placeholder="Telefone" autocomplete="tel">
+<input type="email" id="cadastro-email" placeholder="E-mail" autocomplete="email">
+<input type="password" id="cadastro-senha" placeholder="Senha (mínimo 8 caracteres)" autocomplete="new-password">
+<input type="password" id="cadastro-confirmar" placeholder="Confirmar senha" autocomplete="new-password">
+<div class="auth-acoes"><button class="btn btn-verde" onclick="cadastrarCliente()">Criar minha conta</button></div>
+<div class="auth-links"><button onclick="mostrarLogin()">Voltar ao login</button></div></div>
+<p id="auth-mensagem" role="status" aria-live="polite"></p>
+</div></div>
 
-<a class="flutuante" href="https://wa.me/5544997605288" target="_blank" rel="noopener">
-  WhatsApp
-</a>
+<!-- Carrinho -->
+<div class="modal-fundo" id="modal-carrinho" onclick="fecharFundo(event,'modal-carrinho')"><div class="modal" onclick="event.stopPropagation()">
+<div class="modal-cabecalho"><h2>Meu carrinho</h2><button class="fechar" onclick="fecharModal('modal-carrinho')">×</button></div>
+<div id="itens-carrinho"></div><div class="total" id="total-carrinho"></div>
+<div class="campo"><label for="nome-cliente">Seu nome (opcional)</label><input id="nome-cliente" type="text" placeholder="Digite seu nome"></div>
+<button class="btn btn-verde" style="width:100%" onclick="enviarPedido()">Enviar pedido pelo WhatsApp</button>
+</div></div>
 
-<!-- JANELA MINHA CONTA -->
-<div class="modal-fundo" id="modal-conta" onclick="fecharFundo(event, 'modal-conta')">
-  <div class="modal auth-modal" onclick="event.stopPropagation()">
-    <div class="modal-cabecalho">
-      <h2>Minha conta</h2>
-      <button class="fechar" onclick="fecharModal('modal-conta')">×</button>
-    </div>
-
-    <div id="tela-login">
-      <h3>Entrar na AgroTech</h3>
-      <input type="email" id="login-email" placeholder="Seu e-mail">
-      <input type="password" id="login-senha" placeholder="Sua senha">
-
-      <div class="auth-acoes">
-        <button class="btn btn-verde" onclick="fazerLogin()">Entrar</button>
-      </div>
-
-      <div class="auth-links">
-        <p>Não tem conta?</p>
-        <button onclick="mostrarCadastro()">Criar minha conta</button>
-        <br>
-        <button onclick="recuperarSenha()">Esqueci minha senha</button>
-      </div>
-    </div>
-
-    <div id="tela-cadastro" style="display:none;">
-      <h3>Criar conta</h3>
-      <input type="text" id="cadastro-nome" placeholder="Nome completo">
-      <input type="tel" id="cadastro-telefone" placeholder="Telefone">
-      <input type="email" id="cadastro-email" placeholder="E-mail">
-      <input type="password" id="cadastro-senha" placeholder="Senha">
-      <input type="password" id="cadastro-confirmar" placeholder="Confirmar senha">
-
-      <div class="auth-acoes">
-        <button class="btn btn-verde" onclick="cadastrarCliente()">Criar minha conta</button>
-      </div>
-
-      <div class="auth-links">
-        <button onclick="mostrarLogin()">Voltar ao login</button>
-      </div>
-    </div>
-
-    <p id="auth-mensagem"></p>
-  </div>
-</div>
-
-<!-- CARRINHO -->
-<div class="modal-fundo" id="modal-carrinho" onclick="fecharFundo(event, 'modal-carrinho')">
-  <div class="modal">
-    <div class="modal-cabecalho">
-      <h2>Meu carrinho</h2>
-      <button class="fechar" onclick="fecharModal('modal-carrinho')">×</button>
-    </div>
-    <div id="itens-carrinho"></div>
-    <div class="total" id="total-carrinho"></div>
-    <div class="campo">
-      <label for="nome-cliente">Seu nome (opcional)</label>
-      <input id="nome-cliente" type="text" placeholder="Digite seu nome">
-    </div>
-    <button class="btn btn-verde" style="width:100%" onclick="enviarPedido()">
-      Enviar pedido pelo WhatsApp
-    </button>
-  </div>
-</div>
-
-<!-- PAINEL DE PRODUTOS -->
-<div class="modal-fundo" id="modal-admin" onclick="fecharFundo(event, 'modal-admin')">
-  <div class="modal">
-    <div class="modal-cabecalho">
-      <h2>Painel de produtos</h2>
-      <button class="fechar" onclick="fecharModal('modal-admin')">×</button>
-    </div>
-
-    <div class="aviso">
-      <strong>Versão de demonstração:</strong> as alterações ficam salvas
-      somente neste navegador. Este painel ainda não possui senha segura
-      nem sincronização com outros clientes.
-    </div>
-
-    <h3 id="titulo-formulario">Cadastrar ou editar peça</h3>
-    <form id="form-produto">
-      <div class="campo">
-        <label for="produto-codigo">Código da peça</label>
-        <input id="produto-codigo" required placeholder="Ex.: 57M7829">
-      </div>
-      <div class="campo">
-        <label for="produto-nome">Nome da peça</label>
-        <input id="produto-nome" required placeholder="Ex.: Peça agrícola">
-      </div>
-      <div class="campo">
-        <label for="produto-categoria">Categoria</label>
-        <input id="produto-categoria" placeholder="Ex.: Peças agrícolas">
-      </div>
-      <div class="campo">
-        <label for="produto-preco">Preço em reais (deixe vazio para sob consulta)</label>
-        <input id="produto-preco" type="number" min="0" step="0.01" placeholder="Ex.: 150,00">
-      </div>
-      <div class="campo">
-        <label for="produto-estoque">Quantidade em estoque</label>
-        <input id="produto-estoque" type="number" min="0" step="1" required value="0">
-      </div>
-      <button class="btn btn-verde" type="submit" id="botao-salvar">Salvar peça</button>
-      <button class="btn btn-contorno" type="button" onclick="limparFormulario()">Limpar formulário</button>
-    </form>
-
-    <div class="admin-lista">
-      <h3>Peças cadastradas</h3>
-      <div id="lista-admin"></div>
-    </div>
-  </div>
-</div>
+<!-- Painel local de demonstração; ainda não é protegido por permissão administrativa -->
+<div class="modal-fundo" id="modal-admin" onclick="fecharFundo(event,'modal-admin')"><div class="modal" onclick="event.stopPropagation()">
+<div class="modal-cabecalho"><h2>Painel de produtos</h2><button class="fechar" onclick="fecharModal('modal-admin')">×</button></div>
+<div class="aviso"><strong>Atenção:</strong> este painel ainda salva alterações somente neste navegador. Não use como painel administrativo real antes de implementarmos autenticação e permissões seguras no banco de dados.</div>
+<h3 id="titulo-formulario">Cadastrar ou editar peça</h3>
+<form id="form-produto">
+<div class="campo"><label for="produto-codigo">Código da peça</label><input id="produto-codigo" required placeholder="Ex.: 57M7829"></div>
+<div class="campo"><label for="produto-nome">Nome da peça</label><input id="produto-nome" required placeholder="Ex.: Peça agrícola"></div>
+<div class="campo"><label for="produto-categoria">Categoria</label><input id="produto-categoria" placeholder="Ex.: Peças agrícolas"></div>
+<div class="campo"><label for="produto-preco">Preço em reais (vazio = sob consulta)</label><input id="produto-preco" type="number" min="0" step="0.01" placeholder="Ex.: 150,00"></div>
+<div class="campo"><label for="produto-estoque">Quantidade em estoque</label><input id="produto-estoque" type="number" min="0" step="1" required value="0"></div>
+<button class="btn btn-verde" type="submit" id="botao-salvar">Salvar peça</button>
+<button class="btn btn-contorno" type="button" onclick="limparFormulario()">Limpar formulário</button>
+</form><div class="admin-lista"><h3>Peças cadastradas</h3><div id="lista-admin"></div></div>
+</div></div>
 
 <script>
-  const WHATSAPP = "5544997605288";
+const WHATSAPP="5544997605288";
+function carregarDados(chave,padrao){try{const salvo=localStorage.getItem(chave);return salvo?JSON.parse(salvo):padrao}catch(e){return padrao}}
+let produtos=carregarDados("agrotech_produtos",[
+["57M7829",10,150],["R978777",8,220],["24M7369",15,null],["L78687",6,95],["51M7044",12,180],
+["AH144147",5,350],["DZ109700",9,null],["R516553",20,75],["R51936",7,130],["H175881",11,200],
+["R61461",4,450],["L40284",13,110],["AH162431",6,null],["L55580",10,160],["JD9812",8,250],
+["R111527",14,90],["AL79951",5,320],["E69117",16,140],["L78688",9,190]
+].map((x,i)=>({id:i+1,codigo:x[0],nome:"Peça agrícola",categoria:"Peças agrícolas",estoque:x[1],preco:x[2]})));
+let carrinho=carregarDados("agrotech_carrinho",[]),idEmEdicao=null;
+function salvarProdutos(){localStorage.setItem("agrotech_produtos",JSON.stringify(produtos))}
+function salvarCarrinho(){localStorage.setItem("agrotech_carrinho",JSON.stringify(carrinho))}
+function moeda(v){return Number(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}
+function escapar(t){return String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 
-  const codigosIniciais = [
-    "57M7829", "R978777", "24M7369", "L78687", "51M7044",
-    "AH144147", "DZ109700", "R516553", "R51936", "H175881",
-    "R61461", "L40284", "AH162431", "L55580", "JD9812",
-    "R111527", "AL79951", "E69117", "L78688"
-  ];
+function abrirModal(id){document.getElementById(id).classList.add("aberto")}
+function fecharModal(id){document.getElementById(id).classList.remove("aberto")}
+function fecharFundo(event,id){if(event.target.id===id)fecharModal(id)}
+function abrirMinhaConta(){mostrarLogin();mensagemAuth("");abrirModal("modal-conta")}
+function mostrarCadastro(){document.getElementById("tela-login").style.display="none";document.getElementById("tela-cadastro").style.display="block";mensagemAuth("")}
+function mostrarLogin(){document.getElementById("tela-login").style.display="block";document.getElementById("tela-cadastro").style.display="none";mensagemAuth("")}
+function mensagemAuth(t){document.getElementById("auth-mensagem").textContent=t}
 
-  function carregarDados(chave, padrao) {
-    try {
-      const salvo = localStorage.getItem(chave);
-      return salvo ? JSON.parse(salvo) : padrao;
-    } catch (erro) {
-      return padrao;
-    }
-  }
-
- 
-let produtos = carregarDados(
-  "agrotech_produtos",
-  [
-    ["57M7829", 10, 150],
-    ["R978777", 8, 220],
-    ["24M7369", 15, null],
-    ["L78687", 6, 95],
-    ["51M7044", 12, 180],
-    ["AH144147", 5, 350],
-    ["DZ109700", 9, null],
-    ["R516553", 20, 75],
-    ["R51936", 7, 130],
-    ["H175881", 11, 200],
-    ["R61461", 4, 450],
-    ["L40284", 13, 110],
-    ["AH162431", 6, null],
-    ["L55580", 10, 160],
-    ["JD9812", 8, 250],
-    ["R111527", 14, 90],
-    ["AL79951", 5, 320],
-    ["E69117", 16, 140],
-    ["L78688", 9, 190]
-  ].map((item, indice) => ({
-    id: indice + 1,
-    codigo: item[0],
-    nome: "Peça agrícola",
-    categoria: "Peças agrícolas",
-    estoque: item[1],
-    preco: item[2]
-  }))
-);
-
-
-  let carrinho = carregarDados("agrotech_carrinho", []);
-  let idEmEdicao = null;
-
-  function salvarProdutos() {
-    localStorage.setItem("agrotech_produtos", JSON.stringify(produtos));
-  }
-
-  function salvarCarrinho() {
-    localStorage.setItem("agrotech_carrinho", JSON.stringify(carrinho));
-  }
-
-  function moeda(valor) {
-    return Number(valor).toLocaleString("pt-BR", {
-      style: "currency",
-      currency: "BRL"
-    });
-  }
-
-  function escapar(texto) {
-    return String(texto).replace(/[&<>"']/g, caractere => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    })[caractere]);
-  }
-
-  function mostrarProdutos() {
-    const busca = document.getElementById("pesquisar").value
-      .trim().toLowerCase();
-
-    const encontrados = produtos.filter(produto =>
-      produto.codigo.toLowerCase().includes(busca) ||
-      produto.nome.toLowerCase().includes(busca) ||
-      produto.categoria.toLowerCase().includes(busca)
-    );
-
-    const lista = document.getElementById("lista-produtos");
-
-    if (encontrados.length === 0) {
-      lista.innerHTML = '<p class="vazio">Nenhuma peça encontrada.</p>';
-      return;
-    }
-
-    lista.innerHTML = encontrados.map(produto => {
-      const precoTexto = produto.preco === null
-        ? "Preço sob consulta"
-        : moeda(produto.preco);
-
-      const estoqueTexto = produto.estoque > 0
-        ? produto.estoque + " unidade(s) disponíveis"
-        : "Estoque não informado ou indisponível";
-
-      const semEstoque = produto.estoque <= 0;
-
-      return `
-        <article class="produto">
-          <h3>${escapar(produto.nome)}</h3>
-          <p class="codigo">Código: ${escapar(produto.codigo)}</p>
-          <p class="codigo">${escapar(produto.categoria)}</p>
-          <p class="preco">${precoTexto}</p>
-          <p class="estoque">${estoqueTexto}</p>
-          <div class="produto-acoes">
-            <button class="btn btn-verde"
-              ${semEstoque ? "disabled" : ""}
-              onclick="adicionarCarrinho(${produto.id})">
-              Adicionar ao carrinho
-            </button>
-            <button class="btn btn-contorno"
-              ${semEstoque ? "disabled" : ""}
-              onclick="comprarAgora(${produto.id})">
-              Comprar agora
-            </button>
-          </div>
-        </article>
-      `;
-    }).join("");
-  }
-
-  function atualizarContador() {
-    const quantidade = carrinho.reduce((total, item) => total + item.quantidade, 0);
-    document.getElementById("contador-carrinho").textContent = quantidade;
-  }
-
-  function adicionarCarrinho(id) {
-    const produto = produtos.find(item => item.id === id);
-    if (!produto || produto.estoque <= 0) {
-      alert("Essa peça está sem estoque cadastrado.");
-      return;
-    }
-
-    const item = carrinho.find(item => item.id === id);
-    if (item) {
-      if (item.quantidade >= produto.estoque) {
-        alert("Você já adicionou toda a quantidade disponível.");
-        return;
-      }
-      item.quantidade++;
-    } else {
-      carrinho.push({ id: id, quantidade: 1 });
-    }
-
-    salvarCarrinho();
-    atualizarContador();
-    alert("Peça adicionada ao carrinho!");
-  }
-
-  function comprarAgora(id) {
-    carrinho = [];
-    adicionarCarrinho(id);
-    abrirCarrinho();
-  }
-function abrirMinhaConta() {
-  mostrarLogin();
-  mensagemAuth("");
-  abrirModal("modal-conta");
+async function cadastrarCliente(){
+const nome=document.getElementById("cadastro-nome").value.trim(),telefone=document.getElementById("cadastro-telefone").value.trim();
+const email=document.getElementById("cadastro-email").value.trim(),senha=document.getElementById("cadastro-senha").value,confirmar=document.getElementById("cadastro-confirmar").value;
+if(!nome||!telefone||!email||!senha||!confirmar){mensagemAuth("Preencha todos os campos.");return}
+if(senha.length<8){mensagemAuth("A senha precisa ter pelo menos 8 caracteres.");return}
+if(senha!==confirmar){mensagemAuth("As senhas não são iguais.");return}
+const {data,error}=await supabaseClient.auth.signUp({email,password:senha,options:{data:{nome,telefone},emailRedirectTo:"https://joaoufcpereira-pixel.github.io/controle-estoque/"}});
+if(error){mensagemAuth("Não foi possível criar a conta: "+error.message);return}
+mensagemAuth(data.session?"Conta criada! Você já pode acessar a loja.":"Conta criada! Confira seu e-mail para confirmar o cadastro.");
 }
-  function abrirCarrinho() {
-    mostrarCarrinho();
-    abrirModal("modal-carrinho");
-  }
+async function fazerLogin(){
+const email=document.getElementById("login-email").value.trim(),senha=document.getElementById("login-senha").value;
+if(!email||!senha){mensagemAuth("Digite seu e-mail e sua senha.");return}
+const {error}=await supabaseClient.auth.signInWithPassword({email,password:senha});
+if(error){mensagemAuth("Não foi possível entrar: "+error.message);return}
+mensagemAuth("Login realizado com sucesso!");setTimeout(()=>location.reload(),700);
+}
+async function recuperarSenha(){
+const email=document.getElementById("login-email").value.trim();
+if(!email){mensagemAuth("Digite seu e-mail primeiro.");return}
+const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:"https://joaoufcpereira-pixel.github.io/controle-estoque/"});
+mensagemAuth(error?"Erro ao solicitar recuperação: "+error.message:"Se o e-mail estiver cadastrado, você receberá as instruções de recuperação.");
+}
 
-  function mostrarCarrinho() {
-    const area = document.getElementById("itens-carrinho");
-    const totalArea = document.getElementById("total-carrinho");
-
-    if (carrinho.length === 0) {
-      area.innerHTML = '<p class="vazio">Seu carrinho está vazio.</p>';
-      totalArea.textContent = "";
-      atualizarContador();
-      return;
-    }
-
-    let total = 0;
-    let temConsulta = false;
-
-    area.innerHTML = carrinho.map(item => {
-      const produto = produtos.find(p => p.id === item.id);
-      if (!produto) return "";
-
-      const subtotal = produto.preco === null
-        ? null
-        : produto.preco * item.quantidade;
-
-      if (subtotal === null) temConsulta = true;
-      else total += subtotal;
-
-      return `
-        <div class="item-carrinho">
-          <div>
-            <strong>${escapar(produto.nome)}</strong>
-            <p class="codigo">Código: ${escapar(produto.codigo)}</p>
-            <p>${subtotal === null ? "Preço sob consulta" : moeda(subtotal)}</p>
-            <div class="quantidade">
-              <button onclick="alterarQuantidade(${produto.id}, -1)">−</button>
-              <strong>${item.quantidade}</strong>
-              <button onclick="alterarQuantidade(${produto.id}, 1)">+</button>
-              <button class="btn-perigo" onclick="removerCarrinho(${produto.id})">Remover</button>
-            </div>
-          </div>
-          <div>${moeda(produto.preco || 0)}</div>
-        </div>
-      `;
-    }).join("");
-
-    totalArea.textContent = "Subtotal dos preços definidos: " + moeda(total) +
-      (temConsulta ? " + peças com preço sob consulta" : "");
-
-    atualizarContador();
-  }
-
-  function alterarQuantidade(id, variacao) {
-    const item = carrinho.find(p => p.id === id);
-    const produto = produtos.find(p => p.id === id);
-    if (!item || !produto) return;
-
-    const novaQuantidade = item.quantidade + variacao;
-
-    if (novaQuantidade <= 0) {
-      removerCarrinho(id);
-      return;
-    }
-
-    if (novaQuantidade > produto.estoque) {
-      alert("Quantidade maior que o estoque cadastrado.");
-      return;
-    }
-
-    item.quantidade = novaQuantidade;
-    salvarCarrinho();
-    mostrarCarrinho();
-  }
-
-  function removerCarrinho(id) {
-    carrinho = carrinho.filter(item => item.id !== id);
-    salvarCarrinho();
-    mostrarCarrinho();
-  }
-
-  function enviarPedido() {
-    if (carrinho.length === 0) {
-      alert("Adicione pelo menos uma peça ao carrinho.");
-      return;
-    }
-
-    const nome = document.getElementById("nome-cliente").value.trim();
-    let mensagem = "Olá! Gostaria de fazer um pedido pela loja AgroTech.%0A%0A";
-
-    if (nome) mensagem += "Nome: " + encodeURIComponent(nome) + "%0A%0A";
-
-    let total = 0;
-    let temConsulta = false;
-
-    carrinho.forEach(item => {
-      const produto = produtos.find(p => p.id === item.id);
-      if (!produto) return;
-
-      mensagem += "Peça: " + encodeURIComponent(produto.codigo) + "%0A";
-      mensagem += "Nome: " + encodeURIComponent(produto.nome) + "%0A";
-      mensagem += "Quantidade: " + item.quantidade + "%0A";
-
-      if (produto.preco === null) {
-        mensagem += "Preço: sob consulta%0A%0A";
-        temConsulta = true;
-      } else {
-        const subtotal = produto.preco * item.quantidade;
-        total += subtotal;
-        mensagem += "Subtotal: " + encodeURIComponent(moeda(subtotal)) + "%0A%0A";
-      }
-    });
-
-    mensagem += "Subtotal dos preços definidos: " + encodeURIComponent(moeda(total));
-    if (temConsulta) mensagem += "%0AHá peças com preço sob consulta.";
-    mensagem += "%0A%0AGostaria de confirmar disponibilidade e valores.";
-
-    window.open("https://wa.me/" + WHATSAPP + "?text=" + mensagem, "_blank");
-  }
-
-  function abrirAdmin() {
-    limparFormulario();
-    mostrarListaAdmin();
-    abrirModal("modal-admin");
-  }
-
-  function mostrarListaAdmin() {
-    const area = document.getElementById("lista-admin");
-
-    area.innerHTML = produtos.map(produto => `
-      <div class="admin-produto">
-        <div>
-          <strong>${escapar(produto.codigo)}</strong>
-          <p class="codigo">${escapar(produto.nome)} — Estoque: ${produto.estoque}</p>
-        </div>
-        <div>
-          <button class="btn btn-contorno" onclick="editarProduto(${produto.id})">Editar</button>
-          <button class="btn btn-perigo" onclick="excluirProduto(${produto.id})">Excluir</button>
-        </div>
-      </div>
-    `).join("");
-  }
-
-  document.getElementById("form-produto").addEventListener("submit", function(event) {
-    event.preventDefault();
-
-    const codigo = document.getElementById("produto-codigo").value.trim().toUpperCase();
-    const nome = document.getElementById("produto-nome").value.trim();
-    const categoria = document.getElementById("produto-categoria").value.trim() || "Peças agrícolas";
-    const precoTexto = document.getElementById("produto-preco").value;
-    const estoque = Number(document.getElementById("produto-estoque").value);
-
-    const preco = precoTexto === "" ? null : Number(precoTexto);
-
-    if (!codigo || !nome || !Number.isInteger(estoque) || estoque < 0) {
-      alert("Confira os campos e informe uma quantidade válida.");
-      return;
-    }
-
-    if (preco !== null && (!Number.isFinite(preco) || preco < 0)) {
-      alert("Informe um preço válido ou deixe o campo vazio para consulta.");
-      return;
-    }
-
-    const codigoDuplicado = produtos.some(p =>
-      p.codigo.toLowerCase() === codigo.toLowerCase() && p.id !== idEmEdicao
-    );
-
-    if (codigoDuplicado) {
-      alert("Já existe uma peça com esse código.");
-      return;
-    }
-
-    if (idEmEdicao !== null) {
-      const produto = produtos.find(p => p.id === idEmEdicao);
-      Object.assign(produto, { codigo, nome, categoria, preco, estoque });
-    } else {
-      produtos.push({
-        id: Date.now(),
-        codigo, nome, categoria, preco, estoque
-      });
-    }
-
-    salvarProdutos();
-    mostrarProdutos();
-    mostrarListaAdmin();
-    limparFormulario();
-    alert("Peça salva com sucesso neste navegador!");
-  });
-
-  function editarProduto(id) {
-    const produto = produtos.find(p => p.id === id);
-    if (!produto) return;
-
-    idEmEdicao = id;
-    document.getElementById("titulo-formulario").textContent = "Editar peça";
-    document.getElementById("produto-codigo").value = produto.codigo;
-    document.getElementById("produto-nome").value = produto.nome;
-    document.getElementById("produto-categoria").value = produto.categoria;
-    document.getElementById("produto-preco").value = produto.preco ?? "";
-    document.getElementById("produto-estoque").value = produto.estoque;
-    document.getElementById("botao-salvar").textContent = "Atualizar peça";
-  }
-
-  function excluirProduto(id) {
-    const produto = produtos.find(p => p.id === id);
-    if (!produto) return;
-
-    if (!confirm("Deseja realmente excluir a peça " + produto.codigo + "?")) return;
-
-    produtos = produtos.filter(p => p.id !== id);
-    carrinho = carrinho.filter(p => p.id !== id);
-
-    salvarProdutos();
-    salvarCarrinho();
-    mostrarProdutos();
-    mostrarListaAdmin();
-    atualizarContador();
-  }
-
-  function limparFormulario() {
-    idEmEdicao = null;
-    document.getElementById("form-produto").reset();
-    document.getElementById("produto-estoque").value = 0;
-    document.getElementById("titulo-formulario").textContent = "Cadastrar ou editar peça";
-    document.getElementById("botao-salvar").textContent = "Salvar peça";
-  }
-
-  function abrirModal(id) {
-    document.getElementById(id).classList.add("aberto");
-  }
-
-  function fecharModal(id) {
-    document.getElementById(id).classList.remove("aberto");
-  }
-
-  function fecharFundo(event, id) {
-    if (event.target.id === id) fecharModal(id);
-  }
-
-  mostrarProdutos();
-  atualizarContador();
+function mostrarProdutos(){
+const busca=document.getElementById("pesquisar").value.trim().toLowerCase(),lista=document.getElementById("lista-produtos");
+const encontrados=produtos.filter(p=>p.codigo.toLowerCase().includes(busca)||p.nome.toLowerCase().includes(busca)||p.categoria.toLowerCase().includes(busca));
+if(!encontrados.length){lista.innerHTML='<p class="vazio">Nenhuma peça encontrada.</p>';return}
+lista.innerHTML=encontrados.map(p=>`<article class="produto"><h3>${escapar(p.nome)}</h3><p class="codigo">Código: ${escapar(p.codigo)}</p><p class="codigo">${escapar(p.categoria)}</p><p class="preco">${p.preco===null?"Preço sob consulta":moeda(p.preco)}</p><p class="estoque">${p.estoque>0?p.estoque+" unidade(s) disponíveis":"Estoque não informado ou indisponível"}</p><div class="produto-acoes"><button class="btn btn-verde" ${p.estoque<=0?"disabled":""} onclick="adicionarCarrinho(${p.id})">Adicionar ao carrinho</button><button class="btn btn-contorno" ${p.estoque<=0?"disabled":""} onclick="comprarAgora(${p.id})">Comprar agora</button></div></article>`).join("");
+}
+function atualizarContador(){document.getElementById("contador-carrinho").textContent=carrinho.reduce((s,x)=>s+x.quantidade,0)}
+function adicionarCarrinho(id){
+const p=produtos.find(x=>x.id===id);if(!p||p.estoque<=0){alert("Essa peça está sem estoque cadastrado.");return}
+const item=carrinho.find(x=>x.id===id);if(item){if(item.quantidade>=p.estoque){alert("Você já adicionou toda a quantidade disponível.");return}item.quantidade++}else carrinho.push({id,quantidade:1});
+salvarCarrinho();atualizarContador();alert("Peça adicionada ao carrinho!");
+}
+function comprarAgora(id){carrinho=[];salvarCarrinho();adicionarCarrinho(id);abrirCarrinho()}
+function abrirCarrinho(){mostrarCarrinho();abrirModal("modal-carrinho")}
+function mostrarCarrinho(){
+const area=document.getElementById("itens-carrinho"),totalArea=document.getElementById("total-carrinho");
+if(!carrinho.length){area.innerHTML='<p class="vazio">Seu carrinho está vazio.</p>';totalArea.textContent="";atualizarContador();return}
+let total=0,consulta=false;
+area.innerHTML=carrinho.map(item=>{const p=produtos.find(x=>x.id===item.id);if(!p)return"";const sub=p.preco===null?null:p.preco*item.quantidade;if(sub===null)consulta=true;else total+=sub;
+return `<div class="item-carrinho"><div><strong>${escapar(p.nome)}</strong><p class="codigo">Código: ${escapar(p.codigo)}</p><p>${sub===null?"Preço sob consulta":moeda(sub)}</p><div class="quantidade"><button onclick="alterarQuantidade(${p.id},-1)">−</button><strong>${item.quantidade}</strong><button onclick="alterarQuantidade(${p.id},1)">+</button><button class="btn-perigo" onclick="removerCarrinho(${p.id})">Remover</button></div></div><div>${moeda(p.preco||0)}</div></div>`}).join("");
+totalArea.textContent="Subtotal dos preços definidos: "+moeda(total)+(consulta?" + peças com preço sob consulta":"");atualizarContador();
+}
+function alterarQuantidade(id,delta){const item=carrinho.find(x=>x.id===id),p=produtos.find(x=>x.id===id);if(!item||!p)return;const n=item.quantidade+delta;if(n<=0){removerCarrinho(id);return}if(n>p.estoque){alert("Quantidade maior que o estoque cadastrado.");return}item.quantidade=n;salvarCarrinho();mostrarCarrinho()}
+function removerCarrinho(id){carrinho=carrinho.filter(x=>x.id!==id);salvarCarrinho();mostrarCarrinho()}
+function enviarPedido(){
+if(!carrinho.length){alert("Adicione pelo menos uma peça ao carrinho.");return}
+const nome=document.getElementById("nome-cliente").value.trim(),linhas=["Olá! Gostaria de fazer um pedido pela loja AgroTech.",""];
+if(nome)linhas.push("Nome: "+nome,"");let total=0,consulta=false;
+carrinho.forEach(item=>{const p=produtos.find(x=>x.id===item.id);if(!p)return;linhas.push("Peça: "+p.codigo,"Nome: "+p.nome,"Quantidade: "+item.quantidade);if(p.preco===null){linhas.push("Preço: sob consulta");consulta=true}else{const sub=p.preco*item.quantidade;total+=sub;linhas.push("Subtotal: "+moeda(sub))}linhas.push("")});
+linhas.push("Subtotal dos preços definidos: "+moeda(total));if(consulta)linhas.push("Há peças com preço sob consulta.");linhas.push("","Gostaria de confirmar disponibilidade e valores.");
+window.open("https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(linhas.join("\n")),"_blank");
+}
+function abrirAdmin(){limparFormulario();mostrarListaAdmin();abrirModal("modal-admin")}
+function mostrarListaAdmin(){document.getElementById("lista-admin").innerHTML=produtos.map(p=>`<div class="admin-produto"><div><strong>${escapar(p.codigo)}</strong><p class="codigo">${escapar(p.nome)} — Estoque: ${p.estoque}</p></div><div><button class="btn btn-contorno" onclick="editarProduto(${p.id})">Editar</button> <button class="btn btn-perigo" onclick="excluirProduto(${p.id})">Excluir</button></div></div>`).join("")}
+document.getElementById("form-produto").addEventListener("submit",event=>{
+event.preventDefault();const codigo=document.getElementById("produto-codigo").value.trim().toUpperCase(),nome=document.getElementById("produto-nome").value.trim(),categoria=document.getElementById("produto-categoria").value.trim()||"Peças agrícolas",precoTexto=document.getElementById("produto-preco").value,estoque=Number(document.getElementById("produto-estoque").value),preco=precoTexto===""?null:Number(precoTexto);
+if(!codigo||!nome||!Number.isInteger(estoque)||estoque<0){alert("Confira os campos e informe uma quantidade válida.");return}
+if(preco!==null&&(!Number.isFinite(preco)||preco<0)){alert("Informe um preço válido ou deixe vazio para consulta.");return}
+if(produtos.some(p=>p.codigo.toLowerCase()===codigo.toLowerCase()&&p.id!==idEmEdicao)){alert("Já existe uma peça com esse código.");return}
+if(idEmEdicao!==null){const p=produtos.find(x=>x.id===idEmEdicao);Object.assign(p,{codigo,nome,categoria,preco,estoque})}else produtos.push({id:Date.now(),codigo,nome,categoria,preco,estoque});
+salvarProdutos();mostrarProdutos();mostrarListaAdmin();limparFormulario();alert("Peça salva neste navegador.");
+});
+function editarProduto(id){const p=produtos.find(x=>x.id===id);if(!p)return;idEmEdicao=id;document.getElementById("titulo-formulario").textContent="Editar peça";document.getElementById("produto-codigo").value=p.codigo;document.getElementById("produto-nome").value=p.nome;document.getElementById("produto-categoria").value=p.categoria;document.getElementById("produto-preco").value=p.preco??"";document.getElementById("produto-estoque").value=p.estoque;document.getElementById("botao-salvar").textContent="Atualizar peça"}
+function excluirProduto(id){const p=produtos.find(x=>x.id===id);if(!p||!confirm("Deseja realmente excluir a peça "+p.codigo+"?"))return;produtos=produtos.filter(x=>x.id!==id);carrinho=carrinho.filter(x=>x.id!==id);salvarProdutos();salvarCarrinho();mostrarProdutos();mostrarListaAdmin();atualizarContador()}
+function limparFormulario(){idEmEdicao=null;document.getElementById("form-produto").reset();document.getElementById("produto-estoque").value=0;document.getElementById("titulo-formulario").textContent="Cadastrar ou editar peça";document.getElementById("botao-salvar").textContent="Salvar peça"}
+mostrarProdutos();atualizarContador();
 </script>
-<button onclick="mostrarLogin()">
-  Entrar / Criar minha conta
-</button>
-
 </body>
 </html>
-
