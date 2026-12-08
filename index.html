@@ -177,6 +177,42 @@
       padding: 15px;
     }
     .modal-fundo.aberto { display: flex; }
+    .auth-modal {
+  max-width: 430px;
+}
+
+.auth-modal input {
+  width: 100%;
+  padding: 12px;
+  margin: 7px 0 12px;
+  border: 1px solid var(--borda);
+  border-radius: 7px;
+}
+
+.auth-modal button {
+  margin-top: 5px;
+}
+
+.auth-acoes {
+  display: grid;
+  gap: 10px;
+}
+
+.auth-acoes button {
+  width: 100%;
+}
+
+.auth-links {
+  text-align: center;
+  margin-top: 14px;
+}
+
+.auth-links button {
+  background: none;
+  border: 0;
+  color: var(--verde);
+  text-decoration: underline;
+}
     .modal {
       background: white;
       width: 100%;
@@ -285,6 +321,7 @@ const SUPABASE_URL = "https://vuzsjdwwnowpcxuyyyiz.supabase.co";
     <button class="btn btn-claro" onclick="abrirCarrinho()">
       🛒 Carrinho (<span id="contador-carrinho">0</span>)
     </button>
+    <button class="btn btn-claro" onclick="abrirMinhaConta()">Minha conta</button>
     <button class="btn btn-claro" onclick="abrirAdmin()">Painel</button>
   </div>
 </header>
@@ -369,6 +406,52 @@ const SUPABASE_URL = "https://vuzsjdwwnowpcxuyyyiz.supabase.co";
 <a class="flutuante" href="https://wa.me/5544997605288" target="_blank" rel="noopener">
   WhatsApp
 </a>
+
+<!-- JANELA MINHA CONTA -->
+<div class="modal-fundo" id="modal-conta" onclick="fecharFundo(event, 'modal-conta')">
+  <div class="modal auth-modal" onclick="event.stopPropagation()">
+    <div class="modal-cabecalho">
+      <h2>Minha conta</h2>
+      <button class="fechar" onclick="fecharModal('modal-conta')">×</button>
+    </div>
+
+    <div id="tela-login">
+      <h3>Entrar na AgroTech</h3>
+      <input type="email" id="login-email" placeholder="Seu e-mail">
+      <input type="password" id="login-senha" placeholder="Sua senha">
+
+      <div class="auth-acoes">
+        <button class="btn btn-verde" onclick="fazerLogin()">Entrar</button>
+      </div>
+
+      <div class="auth-links">
+        <p>Não tem conta?</p>
+        <button onclick="mostrarCadastro()">Criar minha conta</button>
+        <br>
+        <button onclick="recuperarSenha()">Esqueci minha senha</button>
+      </div>
+    </div>
+
+    <div id="tela-cadastro" style="display:none;">
+      <h3>Criar conta</h3>
+      <input type="text" id="cadastro-nome" placeholder="Nome completo">
+      <input type="tel" id="cadastro-telefone" placeholder="Telefone">
+      <input type="email" id="cadastro-email" placeholder="E-mail">
+      <input type="password" id="cadastro-senha" placeholder="Senha">
+      <input type="password" id="cadastro-confirmar" placeholder="Confirmar senha">
+
+      <div class="auth-acoes">
+        <button class="btn btn-verde" onclick="cadastrarCliente()">Criar minha conta</button>
+      </div>
+
+      <div class="auth-links">
+        <button onclick="mostrarLogin()">Voltar ao login</button>
+      </div>
+    </div>
+
+    <p id="auth-mensagem"></p>
+  </div>
+</div>
 
 <!-- CARRINHO -->
 <div class="modal-fundo" id="modal-carrinho" onclick="fecharFundo(event, 'modal-carrinho')">
@@ -602,7 +685,11 @@ let produtos = carregarDados(
     adicionarCarrinho(id);
     abrirCarrinho();
   }
-
+function abrirMinhaConta() {
+  mostrarLogin();
+  mensagemAuth("");
+  abrirModal("modal-conta");
+}
   function abrirCarrinho() {
     mostrarCarrinho();
     abrirModal("modal-carrinho");
@@ -850,117 +937,6 @@ let produtos = carregarDados(
 <button onclick="mostrarLogin()">
   Entrar / Criar minha conta
 </button>
-<!-- ÁREA DE LOGIN E CADASTRO DA AGROTECH -->
-<div id="area-autenticacao" style="display:none;">
-  <div id="tela-login">
-    <h2>Entrar na AgroTech</h2>
-    <input type="email" id="login-email" placeholder="Seu e-mail">
-    <input type="password" id="login-senha" placeholder="Sua senha">
-    <button onclick="fazerLogin()">Entrar</button>
-    <p>Não tem conta? <button onclick="mostrarCadastro()">Criar conta</button></p>
-    <button onclick="recuperarSenha()">Esqueci minha senha</button>
-  </div>
-
-  <div id="tela-cadastro" style="display:none;">
-    <h2>Criar conta</h2>
-    <input type="text" id="cadastro-nome" placeholder="Nome completo">
-    <input type="tel" id="cadastro-telefone" placeholder="Telefone">
-    <input type="email" id="cadastro-email" placeholder="E-mail">
-    <input type="password" id="cadastro-senha" placeholder="Senha">
-    <input type="password" id="cadastro-confirmar" placeholder="Confirmar senha">
-    <button onclick="cadastrarCliente()">Criar minha conta</button>
-    <p>Já tem conta? <button onclick="mostrarLogin()">Voltar ao login</button></p>
-  </div>
-</div>
-
-<p id="auth-mensagem"></p>
-
-<script>
-function mostrarCadastro() {
-  document.getElementById("area-autenticacao").style.display = "block";
-  document.getElementById("tela-login").style.display = "none";
-  document.getElementById("tela-cadastro").style.display = "block";
-}
-
-function mostrarLogin() {
-  document.getElementById("area-autenticacao").style.display = "block";
-  document.getElementById("tela-login").style.display = "block";
-  document.getElementById("tela-cadastro").style.display = "none";
-}
-
-function mensagemAuth(texto) {
-  document.getElementById("auth-mensagem").textContent = texto;
-}
-
-async function cadastrarCliente() {
-  const nome = document.getElementById("cadastro-nome").value.trim();
-  const telefone = document.getElementById("cadastro-telefone").value.trim();
-  const email = document.getElementById("cadastro-email").value.trim();
-  const senha = document.getElementById("cadastro-senha").value;
-  const confirmar = document.getElementById("cadastro-confirmar").value;
-
-  if (!nome || !telefone || !email || !senha) {
-    return mensagemAuth("Preencha todos os campos.");
-  }
-
-  if (senha.length < 8) {
-    return mensagemAuth("A senha precisa ter pelo menos 8 caracteres.");
-  }
-
-  if (senha !== confirmar) {
-    return mensagemAuth("As senhas não são iguais.");
-  }
-
-  const { data, error } = await supabaseClient.auth.signUp({
-    email,
-    password: senha,
-    options: {
-      data: { nome, telefone },
-     emailRedirectTo: "https://joaoufcpereira-pixel.github.io/controle-estoque/"
-    }
-  });
-
-  if (error) return mensagemAuth(error.message);
-
-  mensagemAuth(
-    data.session
-      ? "Conta criada! Você já pode acessar a loja."
-      : "Conta criada! Confira seu e-mail para confirmar o cadastro."
-  );
-}
-
-async function fazerLogin() {
-  const email = document.getElementById("login-email").value.trim();
-  const senha = document.getElementById("login-senha").value;
-
-  const { error } = await supabaseClient.auth.signInWithPassword({
-    email,
-    password: senha
-  });
-
-  if (error) return mensagemAuth(error.message);
-
-  mensagemAuth("Login realizado com sucesso!");
-  location.reload();
-}
-
-async function recuperarSenha() {
-  const email = document.getElementById("login-email").value.trim();
-
-  if (!email) {
-    return mensagemAuth("Digite seu e-mail primeiro.");
-  }
-
-  const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
-   redirectTo: "https://joaoufcpereira-pixel.github.io/controle-estoque/"
-  });
-
-  mensagemAuth(error
-    ? error.message
-    : "Se o e-mail estiver cadastrado, você receberá as instruções de recuperação."
-  );
-}
-</script>
 
 </body>
 </html>
