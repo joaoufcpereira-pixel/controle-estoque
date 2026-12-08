@@ -443,17 +443,39 @@
     }
   }
 
-  let produtos = carregarDados(
-    "agrotech_produtos",
-    codigosIniciais.map((codigo, indice) => ({
-      id: indice + 1,
-      codigo: codigo,
-      nome: "Peça agrícola",
-      categoria: "Peças agrícolas",
-      preco: null,
-      estoque: 0
-    }))
-  );
+ 
+let produtos = carregarDados(
+  "agrotech_produtos",
+  [
+    ["57M7829", 10, 150],
+    ["R978777", 8, 220],
+    ["24M7369", 15, null],
+    ["L78687", 6, 95],
+    ["51M7044", 12, 180],
+    ["AH144147", 5, 350],
+    ["DZ109700", 9, null],
+    ["R516553", 20, 75],
+    ["R51936", 7, 130],
+    ["H175881", 11, 200],
+    ["R61461", 4, 450],
+    ["L40284", 13, 110],
+    ["AH162431", 6, null],
+    ["L55580", 10, 160],
+    ["JD9812", 8, 250],
+    ["R111527", 14, 90],
+    ["AL79951", 5, 320],
+    ["E69117", 16, 140],
+    ["L78688", 9, 190]
+  ].map((item, indice) => ({
+    id: indice + 1,
+    codigo: item[0],
+    nome: "Peça agrícola",
+    categoria: "Peças agrícolas",
+    estoque: item[1],
+    preco: item[2]
+  }))
+);
+
 
   let carrinho = carregarDados("agrotech_carrinho", []);
   let idEmEdicao = null;
