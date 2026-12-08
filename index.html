@@ -11,14 +11,16 @@ body{font-family:Arial,sans-serif;background:var(--fundo);color:var(--texto);lin
 button,input{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}
 header{background:var(--escuro);color:#fff;padding:14px 6%;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;position:sticky;top:0;z-index:10}
 .logo{font-size:25px;font-weight:bold}.logo span{color:#a8e6b8}nav{display:flex;gap:18px;flex-wrap:wrap}nav a{font-weight:bold}nav a:hover{color:#a8e6b8}
-.header-actions{display:flex;gap:9px;flex-wrap:wrap} .usuario-menu{position:relative}
+.header-actions{display:flex;gap:9px;flex-wrap:wrap}
+.usuario-menu{position:relative}
 .usuario-botao{display:flex;align-items:center;gap:8px}
 .usuario-avatar{width:30px;height:30px;border-radius:50%;background:#d9f2df;color:#104d29;display:inline-flex;align-items:center;justify-content:center;font-weight:bold}
 .usuario-dropdown{display:none;position:absolute;right:0;top:calc(100% + 10px);width:210px;background:white;color:#26332a;border:1px solid #dce5dd;border-radius:9px;box-shadow:0 5px 20px #0002;padding:8px;z-index:30}
 .usuario-dropdown.aberto{display:block}
 .usuario-dropdown button{width:100%;border:0;background:white;padding:11px;text-align:left;border-radius:6px;color:#26332a}
 .usuario-dropdown button:hover{background:#f0f5f0}
-.usuario-nome{padding:10px;border-bottom:1px solid #dce5dd;margin-bottom:5px;font-weight:bold;overflow-wrap:anywhere}.btn{border:0;border-radius:7px;padding:11px 15px;font-weight:bold;display:inline-block;text-align:center}
+.usuario-nome{padding:10px;border-bottom:1px solid #dce5dd;margin-bottom:5px;font-weight:bold;overflow-wrap:anywhere}
+.btn{border:0;border-radius:7px;padding:11px 15px;font-weight:bold;display:inline-block;text-align:center}
 .btn-verde{background:var(--verde);color:white}.btn-verde:hover{background:var(--escuro)}.btn-claro{background:white;color:var(--escuro)}
 .btn-contorno{background:transparent;border:1px solid var(--verde);color:var(--verde)}.btn-perigo{background:#b52d2d;color:white}.btn:disabled{opacity:.5;cursor:not-allowed}
 .hero{min-height:390px;padding:75px 8%;color:white;display:flex;align-items:center;background:linear-gradient(90deg,rgba(8,45,22,.88),rgba(8,45,22,.25)),url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1600&q=85") center/cover}
@@ -80,7 +82,6 @@ const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 <footer><p><strong>AgroTech — Peças e Mecânica Agrícola</strong></p><p>Força e confiança para o campo.</p></footer>
 <a class="flutuante" href="https://wa.me/5544997605288" target="_blank" rel="noopener">WhatsApp</a>
 
-<!-- Janela Minha Conta: os campos e IDs aparecem uma única vez neste arquivo -->
 <div class="modal-fundo" id="modal-conta" onclick="fecharFundo(event,'modal-conta')">
 <div class="modal auth-modal" onclick="event.stopPropagation()">
 <div class="modal-cabecalho"><h2>Minha conta</h2><button class="fechar" onclick="fecharModal('modal-conta')">×</button></div>
@@ -100,7 +101,6 @@ const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 <p id="auth-mensagem" role="status" aria-live="polite"></p>
 </div></div>
 
-<!-- Carrinho -->
 <div class="modal-fundo" id="modal-carrinho" onclick="fecharFundo(event,'modal-carrinho')"><div class="modal" onclick="event.stopPropagation()">
 <div class="modal-cabecalho"><h2>Meu carrinho</h2><button class="fechar" onclick="fecharModal('modal-carrinho')">×</button></div>
 <div id="itens-carrinho"></div><div class="total" id="total-carrinho"></div>
@@ -108,7 +108,6 @@ const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 <button class="btn btn-verde" style="width:100%" onclick="enviarPedido()">Enviar pedido pelo WhatsApp</button>
 </div></div>
 
-<!-- Painel local de demonstração; ainda não é protegido por permissão administrativa -->
 <div class="modal-fundo" id="modal-admin" onclick="fecharFundo(event,'modal-admin')"><div class="modal" onclick="event.stopPropagation()">
 <div class="modal-cabecalho"><h2>Painel de produtos</h2><button class="fechar" onclick="fecharModal('modal-admin')">×</button></div>
 <div class="aviso"><strong>Atenção:</strong> este painel ainda salva alterações somente neste navegador. Não use como painel administrativo real antes de implementarmos autenticação e permissões seguras no banco de dados.</div>
@@ -133,7 +132,7 @@ let produtos=carregarDados("agrotech_produtos",[
 ["R61461",4,450],["L40284",13,110],["AH162431",6,null],["L55580",10,160],["JD9812",8,250],
 ["R111527",14,90],["AL79951",5,320],["E69117",16,140],["L78688",9,190]
 ].map((x,i)=>({id:i+1,codigo:x[0],nome:"Peça agrícola",categoria:"Peças agrícolas",estoque:x[1],preco:x[2]})));
-let carrinho=carregarDados("agrotech_carrinho",[]),idEmEdicao=null;
+let carrinho=carregarDados("agrotech_carrinho",[]),idEmEdicao=null,usuarioAtual=null;
 function salvarProdutos(){localStorage.setItem("agrotech_produtos",JSON.stringify(produtos))}
 function salvarCarrinho(){localStorage.setItem("agrotech_carrinho",JSON.stringify(carrinho))}
 function moeda(v){return Number(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}
@@ -146,50 +145,31 @@ function abrirMinhaConta(){mostrarLogin();mensagemAuth("");abrirModal("modal-con
 function mostrarCadastro(){document.getElementById("tela-login").style.display="none";document.getElementById("tela-cadastro").style.display="block";mensagemAuth("")}
 function mostrarLogin(){document.getElementById("tela-login").style.display="block";document.getElementById("tela-cadastro").style.display="none";mensagemAuth("")}
 function mensagemAuth(t){document.getElementById("auth-mensagem").textContent=t}
-let usuarioAtual = null;
 
-function alternarMenuUsuario(){
-document.getElementById("menu-dropdown").classList.toggle("aberto");
-}
-
-function fecharMenuUsuario(){
-document.getElementById("menu-dropdown").classList.remove("aberto");
-}
-
+function alternarMenuUsuario(){document.getElementById("menu-dropdown").classList.toggle("aberto")}
+function fecharMenuUsuario(){document.getElementById("menu-dropdown").classList.remove("aberto")}
 function atualizarMenuUsuario(usuario){
-usuarioAtual = usuario;
-
-const botao = document.getElementById("botao-usuario");
-const nomeMenu = document.getElementById("usuario-nome-menu");
-
+usuarioAtual=usuario;
+const botao=document.getElementById("botao-usuario"),nomeMenu=document.getElementById("usuario-nome-menu");
 if(usuario){
-const nome = usuario.user_metadata?.nome || usuario.email || "Cliente";
-botao.innerHTML = '<span class="usuario-avatar">👤</span> ' + escapar(nome.split(" ")[0]) + ' ▾';
-nomeMenu.textContent = nome;
+const nome=usuario.user_metadata?.nome||usuario.email||"Cliente";
+botao.innerHTML='<span class="usuario-avatar">👤</span> '+escapar(nome.split(" ")[0])+' ▾';
+nomeMenu.textContent=nome;
 }else{
-botao.textContent = "Minha conta";
+botao.textContent="Minha conta";
 }
 }
-
 async function sairDaConta(){
 fecharMenuUsuario();
-
-const {error} = await supabaseClient.auth.signOut();
-
-if(error){
-alert("Não foi possível sair: " + error.message);
-return;
+const {error}=await supabaseClient.auth.signOut();
+if(error){alert("Não foi possível sair: "+error.message);return}
+usuarioAtual=null;atualizarMenuUsuario(null);location.reload();
 }
-
-usuarioAtual = null;
-atualizarMenuUsuario(null);
-location.reload();
-}
-
 function mostrarMeusPedidos(){
 fecharMenuUsuario();
 alert("A área de pedidos será conectada ao banco de dados em uma próxima etapa.");
 }
+
 async function cadastrarCliente(){
 const nome=document.getElementById("cadastro-nome").value.trim(),telefone=document.getElementById("cadastro-telefone").value.trim();
 const email=document.getElementById("cadastro-email").value.trim(),senha=document.getElementById("cadastro-senha").value,confirmar=document.getElementById("cadastro-confirmar").value;
@@ -205,7 +185,8 @@ const email=document.getElementById("login-email").value.trim(),senha=document.g
 if(!email||!senha){mensagemAuth("Digite seu e-mail e sua senha.");return}
 const {error}=await supabaseClient.auth.signInWithPassword({email,password:senha});
 if(error){mensagemAuth("Não foi possível entrar: "+error.message);return}
-mensagemAuth("Login realizado com sucesso!");setTimeout(()=>location.reload(),700);
+mensagemAuth("Login realizado com sucesso!");
+setTimeout(()=>location.reload(),700);
 }
 async function recuperarSenha(){
 const email=document.getElementById("login-email").value.trim();
@@ -222,63 +203,41 @@ lista.innerHTML=encontrados.map(p=>`<article class="produto"><h3>${escapar(p.nom
 }
 function atualizarContador(){document.getElementById("contador-carrinho").textContent=carrinho.reduce((s,x)=>s+x.quantidade,0)}
 
-async function adicionarCarrinho(id){
-  const {data:{session}} = await supabaseClient.auth.getSession();
-
-  if(!session){
-    alert("Para adicionar peças ao carrinho, você precisa entrar na sua conta.");
-
-    abrirMinhaConta();
-    return;
-  }
-
-  const p = produtos.find(x => x.id === id);
-
-  if(!p || p.estoque <= 0){
-    alert("Essa peça está sem estoque cadastrado.");
-    return;
-  }
-
-  const item = carrinho.find(x => x.id === id);
-
-  if(item){
-    if(item.quantidade >= p.estoque){
-      alert("Você já adicionou toda a quantidade disponível.");
-      return;
-    }
-    item.quantidade++;
-  }else{
-    carrinho.push({id, quantidade:1});
-  }
-
-  salvarCarrinho();
-  atualizarContador();
-
-  alert("Peça adicionada ao carrinho!");
+async function exigirLogin(){
+const {data:{session},error}=await supabaseClient.auth.getSession();
+if(error){alert("Não foi possível verificar seu acesso. Tente novamente.");return false}
+if(!session){
+alert("Para comprar, primeiro entre na sua conta.");
+abrirMinhaConta();
+return false;
+}
+return true;
 }
 
-const p=produtos.find(x=>x.id===id);if(!p||p.estoque<=0){alert("Essa peça está sem estoque cadastrado.");return}
-const item=carrinho.find(x=>x.id===id);if(item){if(item.quantidade>=p.estoque){alert("Você já adicionou toda a quantidade disponível.");return}item.quantidade++}else carrinho.push({id,quantidade:1});
+async function adicionarCarrinho(id){
+if(!(await exigirLogin()))return;
+const p=produtos.find(x=>x.id===id);
+if(!p||p.estoque<=0){alert("Essa peça está sem estoque cadastrado.");return}
+const item=carrinho.find(x=>x.id===id);
+if(item){
+if(item.quantidade>=p.estoque){alert("Você já adicionou toda a quantidade disponível.");return}
+item.quantidade++;
+}else{
+carrinho.push({id,quantidade:1});
+}
 salvarCarrinho();atualizarContador();alert("Peça adicionada ao carrinho!");
 }
-
 async function comprarAgora(id){
-  const {data:{session}} = await supabaseClient.auth.getSession();
-
-  if(!session){
-    alert("Entre na sua conta para comprar peças.");
-    abrirMinhaConta();
-    return;
-  }
-
-  carrinho = [];
-  salvarCarrinho();
-
-  await adicionarCarrinho(id);
-  abrirCarrinho();
+if(!(await exigirLogin()))return;
+carrinho=[];salvarCarrinho();
+const p=produtos.find(x=>x.id===id);
+if(!p||p.estoque<=0){alert("Essa peça está sem estoque cadastrado.");return}
+carrinho.push({id,quantidade:1});salvarCarrinho();atualizarContador();abrirCarrinho();
 }
-carrinho=[];salvarCarrinho();adicionarCarrinho(id);abrirCarrinho()}
-function abrirCarrinho(){mostrarCarrinho();abrirModal("modal-carrinho")}
+async function abrirCarrinho(){
+if(!(await exigirLogin()))return;
+mostrarCarrinho();abrirModal("modal-carrinho");
+}
 function mostrarCarrinho(){
 const area=document.getElementById("itens-carrinho"),totalArea=document.getElementById("total-carrinho");
 if(!carrinho.length){area.innerHTML='<p class="vazio">Seu carrinho está vazio.</p>';totalArea.textContent="";atualizarContador();return}
@@ -289,10 +248,13 @@ totalArea.textContent="Subtotal dos preços definidos: "+moeda(total)+(consulta?
 }
 function alterarQuantidade(id,delta){const item=carrinho.find(x=>x.id===id),p=produtos.find(x=>x.id===id);if(!item||!p)return;const n=item.quantidade+delta;if(n<=0){removerCarrinho(id);return}if(n>p.estoque){alert("Quantidade maior que o estoque cadastrado.");return}item.quantidade=n;salvarCarrinho();mostrarCarrinho()}
 function removerCarrinho(id){carrinho=carrinho.filter(x=>x.id!==id);salvarCarrinho();mostrarCarrinho()}
-function enviarPedido(){
+async function enviarPedido(){
+if(!(await exigirLogin()))return;
 if(!carrinho.length){alert("Adicione pelo menos uma peça ao carrinho.");return}
-const nome=document.getElementById("nome-cliente").value.trim(),linhas=["Olá! Gostaria de fazer um pedido pela loja AgroTech.",""];
-if(nome)linhas.push("Nome: "+nome,"");let total=0,consulta=false;
+const {data:{user}}=await supabaseClient.auth.getUser();
+const nome=document.getElementById("nome-cliente").value.trim()||user?.user_metadata?.nome||user?.email||"Cliente";
+const linhas=["Olá! Gostaria de fazer um pedido pela loja AgroTech.","","Nome: "+nome,""];
+let total=0,consulta=false;
 carrinho.forEach(item=>{const p=produtos.find(x=>x.id===item.id);if(!p)return;linhas.push("Peça: "+p.codigo,"Nome: "+p.nome,"Quantidade: "+item.quantidade);if(p.preco===null){linhas.push("Preço: sob consulta");consulta=true}else{const sub=p.preco*item.quantidade;total+=sub;linhas.push("Subtotal: "+moeda(sub))}linhas.push("")});
 linhas.push("Subtotal dos preços definidos: "+moeda(total));if(consulta)linhas.push("Há peças com preço sob consulta.");linhas.push("","Gostaria de confirmar disponibilidade e valores.");
 window.open("https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(linhas.join("\n")),"_blank");
@@ -310,18 +272,18 @@ salvarProdutos();mostrarProdutos();mostrarListaAdmin();limparFormulario();alert(
 function editarProduto(id){const p=produtos.find(x=>x.id===id);if(!p)return;idEmEdicao=id;document.getElementById("titulo-formulario").textContent="Editar peça";document.getElementById("produto-codigo").value=p.codigo;document.getElementById("produto-nome").value=p.nome;document.getElementById("produto-categoria").value=p.categoria;document.getElementById("produto-preco").value=p.preco??"";document.getElementById("produto-estoque").value=p.estoque;document.getElementById("botao-salvar").textContent="Atualizar peça"}
 function excluirProduto(id){const p=produtos.find(x=>x.id===id);if(!p||!confirm("Deseja realmente excluir a peça "+p.codigo+"?"))return;produtos=produtos.filter(x=>x.id!==id);carrinho=carrinho.filter(x=>x.id!==id);salvarProdutos();salvarCarrinho();mostrarProdutos();mostrarListaAdmin();atualizarContador()}
 function limparFormulario(){idEmEdicao=null;document.getElementById("form-produto").reset();document.getElementById("produto-estoque").value=0;document.getElementById("titulo-formulario").textContent="Cadastrar ou editar peça";document.getElementById("botao-salvar").textContent="Salvar peça"}
+
 mostrarProdutos();
 atualizarContador();
 
 async function iniciarSessao(){
-const {data:{session}} = await supabaseClient.auth.getSession();
-atualizarMenuUsuario(session?.user || null);
+const {data:{session},error}=await supabaseClient.auth.getSession();
+if(error){console.error("Erro ao verificar sessão:",error.message);atualizarMenuUsuario(null);return}
+atualizarMenuUsuario(session?.user||null);
 }
-
 iniciarSessao();
-
-supabaseClient.auth.onAuthStateChange((_evento, session)=>{
-atualizarMenuUsuario(session?.user || null);
+supabaseClient.auth.onAuthStateChange((_evento,session)=>{
+atualizarMenuUsuario(session?.user||null);
 });
 </script>
 </body>
