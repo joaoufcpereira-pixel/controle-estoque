@@ -11,7 +11,14 @@ body{font-family:Arial,sans-serif;background:var(--fundo);color:var(--texto);lin
 button,input{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}
 header{background:var(--escuro);color:#fff;padding:14px 6%;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;position:sticky;top:0;z-index:10}
 .logo{font-size:25px;font-weight:bold}.logo span{color:#a8e6b8}nav{display:flex;gap:18px;flex-wrap:wrap}nav a{font-weight:bold}nav a:hover{color:#a8e6b8}
-.header-actions{display:flex;gap:9px;flex-wrap:wrap}.btn{border:0;border-radius:7px;padding:11px 15px;font-weight:bold;display:inline-block;text-align:center}
+.header-actions{display:flex;gap:9px;flex-wrap:wrap} .usuario-menu{position:relative}
+.usuario-botao{display:flex;align-items:center;gap:8px}
+.usuario-avatar{width:30px;height:30px;border-radius:50%;background:#d9f2df;color:#104d29;display:inline-flex;align-items:center;justify-content:center;font-weight:bold}
+.usuario-dropdown{display:none;position:absolute;right:0;top:calc(100% + 10px);width:210px;background:white;color:#26332a;border:1px solid #dce5dd;border-radius:9px;box-shadow:0 5px 20px #0002;padding:8px;z-index:30}
+.usuario-dropdown.aberto{display:block}
+.usuario-dropdown button{width:100%;border:0;background:white;padding:11px;text-align:left;border-radius:6px;color:#26332a}
+.usuario-dropdown button:hover{background:#f0f5f0}
+.usuario-nome{padding:10px;border-bottom:1px solid #dce5dd;margin-bottom:5px;font-weight:bold;overflow-wrap:anywhere}.btn{border:0;border-radius:7px;padding:11px 15px;font-weight:bold;display:inline-block;text-align:center}
 .btn-verde{background:var(--verde);color:white}.btn-verde:hover{background:var(--escuro)}.btn-claro{background:white;color:var(--escuro)}
 .btn-contorno{background:transparent;border:1px solid var(--verde);color:var(--verde)}.btn-perigo{background:#b52d2d;color:white}.btn:disabled{opacity:.5;cursor:not-allowed}
 .hero{min-height:390px;padding:75px 8%;color:white;display:flex;align-items:center;background:linear-gradient(90deg,rgba(8,45,22,.88),rgba(8,45,22,.25)),url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1600&q=85") center/cover}
@@ -50,7 +57,15 @@ const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 <a class="logo" href="#inicio">Agro<span>Tech</span></a>
 <nav><a href="#inicio">Início</a><a href="#empresa">Empresa</a><a href="#servicos">Serviços</a><a href="#produtos">Produtos</a><a href="#contato">Contato</a></nav>
 <div class="header-actions">
-<button class="btn btn-claro" onclick="abrirMinhaConta()">Minha conta</button>
+<div class="usuario-menu" id="usuario-menu">
+<button class="btn btn-claro usuario-botao" id="botao-usuario" onclick="alternarMenuUsuario()">Minha conta</button>
+<div class="usuario-dropdown" id="menu-dropdown">
+<div class="usuario-nome" id="usuario-nome-menu">Cliente</div>
+<button onclick="abrirMinhaConta();fecharMenuUsuario()">👤 Minha conta</button>
+<button onclick="mostrarMeusPedidos()">📦 Meus pedidos</button>
+<button onclick="sairDaConta()">🚪 Sair da conta</button>
+</div>
+</div>
 <button class="btn btn-claro" onclick="abrirCarrinho()">🛒 Carrinho (<span id="contador-carrinho">0</span>)</button>
 <button class="btn btn-claro" onclick="abrirAdmin()">Painel</button>
 </div>
@@ -131,7 +146,50 @@ function abrirMinhaConta(){mostrarLogin();mensagemAuth("");abrirModal("modal-con
 function mostrarCadastro(){document.getElementById("tela-login").style.display="none";document.getElementById("tela-cadastro").style.display="block";mensagemAuth("")}
 function mostrarLogin(){document.getElementById("tela-login").style.display="block";document.getElementById("tela-cadastro").style.display="none";mensagemAuth("")}
 function mensagemAuth(t){document.getElementById("auth-mensagem").textContent=t}
+let usuarioAtual = null;
 
+function alternarMenuUsuario(){
+document.getElementById("menu-dropdown").classList.toggle("aberto");
+}
+
+function fecharMenuUsuario(){
+document.getElementById("menu-dropdown").classList.remove("aberto");
+}
+
+function atualizarMenuUsuario(usuario){
+usuarioAtual = usuario;
+
+const botao = document.getElementById("botao-usuario");
+const nomeMenu = document.getElementById("usuario-nome-menu");
+
+if(usuario){
+const nome = usuario.user_metadata?.nome || usuario.email || "Cliente";
+botao.innerHTML = '<span class="usuario-avatar">👤</span> ' + escapar(nome.split(" ")[0]) + ' ▾';
+nomeMenu.textContent = nome;
+}else{
+botao.textContent = "Minha conta";
+}
+}
+
+async function sairDaConta(){
+fecharMenuUsuario();
+
+const {error} = await supabaseClient.auth.signOut();
+
+if(error){
+alert("Não foi possível sair: " + error.message);
+return;
+}
+
+usuarioAtual = null;
+atualizarMenuUsuario(null);
+location.reload();
+}
+
+function mostrarMeusPedidos(){
+fecharMenuUsuario();
+alert("A área de pedidos será conectada ao banco de dados em uma próxima etapa.");
+}
 async function cadastrarCliente(){
 const nome=document.getElementById("cadastro-nome").value.trim(),telefone=document.getElementById("cadastro-telefone").value.trim();
 const email=document.getElementById("cadastro-email").value.trim(),senha=document.getElementById("cadastro-senha").value,confirmar=document.getElementById("cadastro-confirmar").value;
@@ -201,7 +259,19 @@ salvarProdutos();mostrarProdutos();mostrarListaAdmin();limparFormulario();alert(
 function editarProduto(id){const p=produtos.find(x=>x.id===id);if(!p)return;idEmEdicao=id;document.getElementById("titulo-formulario").textContent="Editar peça";document.getElementById("produto-codigo").value=p.codigo;document.getElementById("produto-nome").value=p.nome;document.getElementById("produto-categoria").value=p.categoria;document.getElementById("produto-preco").value=p.preco??"";document.getElementById("produto-estoque").value=p.estoque;document.getElementById("botao-salvar").textContent="Atualizar peça"}
 function excluirProduto(id){const p=produtos.find(x=>x.id===id);if(!p||!confirm("Deseja realmente excluir a peça "+p.codigo+"?"))return;produtos=produtos.filter(x=>x.id!==id);carrinho=carrinho.filter(x=>x.id!==id);salvarProdutos();salvarCarrinho();mostrarProdutos();mostrarListaAdmin();atualizarContador()}
 function limparFormulario(){idEmEdicao=null;document.getElementById("form-produto").reset();document.getElementById("produto-estoque").value=0;document.getElementById("titulo-formulario").textContent="Cadastrar ou editar peça";document.getElementById("botao-salvar").textContent="Salvar peça"}
-mostrarProdutos();atualizarContador();
+mostrarProdutos();
+atualizarContador();
+
+async function iniciarSessao(){
+const {data:{session}} = await supabaseClient.auth.getSession();
+atualizarMenuUsuario(session?.user || null);
+}
+
+iniciarSessao();
+
+supabaseClient.auth.onAuthStateChange((_evento, session)=>{
+atualizarMenuUsuario(session?.user || null);
+});
 </script>
 </body>
 </html>
