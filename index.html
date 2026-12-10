@@ -83,6 +83,13 @@ footer{background:var(--escuro);color:white;text-align:center;padding:25px}
 .aviso{background:#fff6df;border:1px solid #f0dfae;padding:12px;border-radius:8px;font-size:14px;margin-bottom:15px}
 .admin-lista{margin-top:20px}
 .admin-produto{border-bottom:1px solid var(--borda);padding:12px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pedido-card{background:white;border:1px solid var(--borda);border-radius:10px;padding:16px;margin:12px 0}
+.pedido-card h4{color:var(--escuro);margin-bottom:5px}
+.pedido-meta{font-size:14px;color:#647168;margin-bottom:10px;overflow-wrap:anywhere}
+.pedido-itens{padding:10px 0;border-top:1px solid var(--borda);border-bottom:1px solid var(--borda);margin:10px 0}
+.pedido-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pedido-status{font-weight:bold;text-transform:capitalize}
+
 @media(max-width:650px){
 header{justify-content:center}
 nav,.header-actions{justify-content:center}
@@ -228,10 +235,20 @@ const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 </div>
 </div>
 
+<div class="modal-fundo" id="modal-pedidos" onclick="fecharFundo(event,'modal-pedidos')">
+<div class="modal" onclick="event.stopPropagation()">
+<div class="modal-cabecalho">
+<h2>Meus pedidos</h2>
+<button class="fechar" onclick="fecharModal('modal-pedidos')">×</button>
+</div>
+<div id="lista-meus-pedidos"><p class="vazio">Carregando seus pedidos...</p></div>
+</div>
+</div>
+
 <div class="modal-fundo" id="modal-admin" onclick="fecharFundo(event,'modal-admin')">
 <div class="modal" onclick="event.stopPropagation()">
 <div class="modal-cabecalho">
-<h2>Painel de produtos</h2>
+<h2>Painel administrativo</h2>
 <button class="fechar" onclick="fecharModal('modal-admin')">×</button>
 </div>
 <div class="aviso">
@@ -265,6 +282,12 @@ const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 <div class="admin-lista">
 <h3>Peças cadastradas</h3>
 <div id="lista-admin"></div>
+</div>
+
+<div class="admin-lista">
+<h3>Pedidos recebidos</h3>
+<p class="pedido-meta">Os pedidos ficam pendentes até você confirmar ou recusar. O estoque só é descontado na confirmação.</p>
+<div id="lista-pedidos-admin"><p class="vazio">Carregando pedidos...</p></div>
 </div>
 </div>
 </div>
@@ -389,9 +412,11 @@ return;
 location.reload();
 }
 
-function mostrarMeusPedidos(){
+async function mostrarMeusPedidos(){
 fecharMenuUsuario();
-alert("A área de pedidos será conectada ao banco de dados em uma próxima etapa.");
+if(!(await exigirLogin()))return;
+abrirModal("modal-pedidos");
+await carregarMeusPedidos();
 }
 
 async function cadastrarCliente(){
@@ -683,14 +708,53 @@ alert("Adicione pelo menos uma peça ao carrinho.");
 return;
 }
 
-const {data:{user}}=await supabaseClient.auth.getUser();
+const {data:{user},error:userError}=await supabaseClient.auth.getUser();
+if(userError||!user){
+alert("Não foi possível identificar sua conta. Entre novamente.");
+return;
+}
 
 const nome=document.getElementById("nome-cliente").value.trim()||
-user?.user_metadata?.nome||user?.email||"Cliente";
+user.user_metadata?.nome||user.email||"Cliente";
+
+const itens=[];
+for(const item of carrinho){
+const p=produtos.find(x=>String(x.id)===String(item.id));
+if(!p){
+alert("Uma peça do carrinho não está mais disponível. Atualize o catálogo.");
+return;
+}
+if(!Number.isInteger(Number(item.quantidade))||Number(item.quantidade)<=0){
+alert("Existe uma quantidade inválida no carrinho.");
+return;
+}
+itens.push({produto_id:p.id,quantidade:Number(item.quantidade)});
+}
+
+if(!itens.length){
+alert("Não foi possível identificar os produtos do carrinho.");
+return;
+}
+
+// Abre a janela durante o clique para evitar bloqueio do navegador.
+const janelaWhatsApp=window.open("about:blank","_blank");
+
+const {data:pedidoId,error}=await supabaseClient.rpc("criar_pedido",{
+itens:itens,
+nome_cliente:nome
+});
+
+if(error){
+if(janelaWhatsApp)janelaWhatsApp.close();
+console.error("Erro ao registrar pedido:",error);
+alert("Não foi possível registrar seu pedido: "+error.message);
+return;
+}
 
 const linhas=[
-"Olá! Gostaria de fazer um pedido pela loja AgroTech.",
+"Olá! Enviei um pedido pela loja AgroTech.",
 "",
+"Pedido: "+pedidoId,
 "Nome: "+nome,
 ""
 ];
@@ -701,7 +765,6 @@ let consulta=false;
 carrinho.forEach(item=>{
 const p=produtos.find(x=>String(x.id)===String(item.id));
 if(!p)return;
-
 linhas.push("Peça: "+p.codigo,"Nome: "+p.nome,"Quantidade: "+item.quantidade);
 
 if(p.preco===null){
@@ -712,19 +775,29 @@ const sub=p.preco*item.quantidade;
 total+=sub;
 linhas.push("Subtotal: "+moeda(sub));
 }
-
 linhas.push("");
 });
 
 linhas.push("Subtotal dos preços definidos: "+moeda(total));
-
 if(consulta)linhas.push("Há peças com preço sob consulta.");
+linhas.push("","Aguardo a confirmação do pedido.");
 
-linhas.push("","Gostaria de confirmar disponibilidade e valores.");
+const urlWhatsApp="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(linhas.join("\\n"));
 
-window.open("https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(linhas.join("\n")),"_blank");
+if(janelaWhatsApp){
+janelaWhatsApp.location.href=urlWhatsApp;
+}else{
+alert("Seu pedido foi registrado com sucesso! Número do pedido: "+pedidoId+". O navegador bloqueou a abertura do WhatsApp; entre em contato pelo botão de WhatsApp do site.");
 }
 
+carrinho=[];
+salvarCarrinho();
+atualizarContador();
+mostrarCarrinho();
+fecharModal("modal-carrinho");
+
+alert("Pedido registrado com sucesso! Ele ficará pendente até a AgroTech confirmar. Número do pedido: "+pedidoId);
+}
 async function abrirAdmin(){
 const autorizado=await verificarAdministrador();
 
@@ -736,6 +809,131 @@ return;
 limparFormulario();
 abrirModal("modal-admin");
 await carregarProdutosAdmin();
+await carregarPedidosAdmin();
+}
+
+function dataHora(valor){
+const data=new Date(valor);
+return Number.isNaN(data.getTime())?"Data não disponível":data.toLocaleString("pt-BR");
+}
+
+function textoStatus(status){
+if(status==="pendente")return "Pendente";
+if(status==="confirmado")return "Confirmado";
+if(status==="recusado")return "Recusado";
+return status||"Desconhecido";
+}
+
+function montarItensPedido(itens){
+if(!itens||!itens.length)return '<p class="pedido-meta">Nenhum item encontrado.</p>';
+return '<div class="pedido-itens">'+itens.map(item=>
+'<p><strong>'+escapar(item.codigo)+'</strong> — '+escapar(item.nome)+
+' | Quantidade: '+Number(item.quantidade)+
+' | Unitário: '+moeda(item.preco_unitario)+'</p>'
+).join("")+'</div>';
+}
+
+async function carregarPedidosAdmin(){
+const autorizado=await verificarAdministrador();
+if(!autorizado){
+document.getElementById("lista-pedidos-admin").innerHTML='<p class="vazio">Acesso não autorizado.</p>';
+return;
+}
+
+const {data,error}=await supabaseClient
+.from("pedidos")
+.select("id,cliente_nome,cliente_email,status,total,created_at,itens_pedido(codigo,nome,quantidade,preco_unitario)")
+.order("created_at",{ascending:false});
+
+const area=document.getElementById("lista-pedidos-admin");
+if(error){
+console.error("Erro ao carregar pedidos:",error);
+area.innerHTML='<p class="vazio">Não foi possível carregar os pedidos: '+escapar(error.message)+'</p>';
+return;
+}
+if(!data||!data.length){
+area.innerHTML='<p class="vazio">Ainda não existem pedidos registrados.</p>';
+return;
+}
+
+area.innerHTML=data.map(p=>{
+const acoes=p.status==="pendente"
+? `<div class="pedido-acoes">
+<button class="btn btn-verde" onclick="confirmarPedidoAdmin('${argumentoId(p.id)}')">Confirmar e descontar estoque</button>
+<button class="btn btn-perigo" onclick="recusarPedidoAdmin('${argumentoId(p.id)}')">Recusar pedido</button>
+</div>`
+: '';
+return '<article class="pedido-card">'+
+'<h4>Pedido '+escapar(p.id)+'</h4>'+
+'<p class="pedido-meta">Cliente: '+escapar(p.cliente_nome||"Cliente")+
+' | E-mail: '+escapar(p.cliente_email||"Não informado")+'</p>'+
+'<p class="pedido-meta">Data: '+dataHora(p.created_at)+
+' | Status: <span class="pedido-status">'+textoStatus(p.status)+'</span></p>'+
+montarItensPedido(p.itens_pedido)+
+'<p><strong>Total: '+moeda(p.total)+'</strong></p>'+acoes+
+'</article>';
+}).join("");
+}
+
+async function confirmarPedidoAdmin(id){
+if(!confirm("Confirmar este pedido? O estoque será descontado imediatamente."))return;
+const autorizado=await verificarAdministrador();
+if(!autorizado){alert("Acesso não autorizado.");return;}
+
+const {data,error}=await supabaseClient.rpc("confirmar_pedido",{pedido_id:id});
+if(error){
+console.error("Erro ao confirmar pedido:",error);
+alert("Não foi possível confirmar o pedido: "+error.message);
+return;
+}
+alert(data||"Pedido confirmado e estoque atualizado.");
+await carregarPedidosAdmin();
+await carregarProdutosAdmin();
+await carregarProdutosSupabase();
+}
+
+async function recusarPedidoAdmin(id){
+if(!confirm("Deseja realmente recusar este pedido? O estoque não será alterado."))return;
+const autorizado=await verificarAdministrador();
+if(!autorizado){alert("Acesso não autorizado.");return;}
+
+const {data,error}=await supabaseClient.rpc("recusar_pedido",{pedido_id:id});
+if(error){
+console.error("Erro ao recusar pedido:",error);
+alert("Não foi possível recusar o pedido: "+error.message);
+return;
+}
+alert(data||"Pedido recusado.");
+await carregarPedidosAdmin();
+}
+
+async function carregarMeusPedidos(){
+const area=document.getElementById("lista-meus-pedidos");
+area.innerHTML='<p class="vazio">Carregando seus pedidos...</p>';
+
+const {data,error}=await supabaseClient
+.from("pedidos")
+.select("id,status,total,created_at,itens_pedido(codigo,nome,quantidade,preco_unitario)")
+.order("created_at",{ascending:false});
+
+if(error){
+console.error("Erro ao carregar seus pedidos:",error);
+area.innerHTML='<p class="vazio">Não foi possível carregar seus pedidos: '+escapar(error.message)+'</p>';
+return;
+}
+if(!data||!data.length){
+area.innerHTML='<p class="vazio">Você ainda não realizou nenhum pedido.</p>';
+return;
+}
+area.innerHTML=data.map(p=>
+'<article class="pedido-card">'+
+'<h4>Pedido '+escapar(p.id)+'</h4>'+
+'<p class="pedido-meta">Data: '+dataHora(p.created_at)+
+' | Status: <span class="pedido-status">'+textoStatus(p.status)+'</span></p>'+
+montarItensPedido(p.itens_pedido)+
+'<p><strong>Total: '+moeda(p.total)+'</strong></p>'+
+'</article>'
+).join("");
 }
 
 async function carregarProdutosAdmin(){
