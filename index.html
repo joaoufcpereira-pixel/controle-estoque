@@ -126,15 +126,32 @@ const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 <script>
 const WHATSAPP="5544997605288";
 function carregarDados(chave,padrao){try{const salvo=localStorage.getItem(chave);return salvo?JSON.parse(salvo):padrao}catch(e){return padrao}}
-let produtos=carregarDados("agrotech_produtos",[
-["57M7829",10,150],["R978777",8,220],["24M7369",15,null],["L78687",6,95],["51M7044",12,180],
-["AH144147",5,350],["DZ109700",9,null],["R516553",20,75],["R51936",7,130],["H175881",11,200],
-["R61461",4,450],["L40284",13,110],["AH162431",6,null],["L55580",10,160],["JD9812",8,250],
-["R111527",14,90],["AL79951",5,320],["E69117",16,140],["L78688",9,190]
-].map((x,i)=>({id:i+1,codigo:x[0],nome:"Peça agrícola",categoria:"Peças agrícolas",estoque:x[1],preco:x[2]})));
+let produtos=[];
 let carrinho=carregarDados("agrotech_carrinho",[]),idEmEdicao=null,usuarioAtual=null;
 function salvarProdutos(){localStorage.setItem("agrotech_produtos",JSON.stringify(produtos))}
 function salvarCarrinho(){localStorage.setItem("agrotech_carrinho",JSON.stringify(carrinho))}
+  async function carregarProdutosSupabase(){
+  const {data,error}=await supabaseClient
+    .from("produtos")
+    .select("id,codigo,nome,categoria,preco,estoque,ativo")
+    .eq("ativo",true)
+    .order("codigo");
+
+  if(error){
+    console.error("Erro ao carregar produtos:",error);
+    document.getElementById("lista-produtos").innerHTML=
+      '<p class="vazio">Não foi possível carregar as peças. Tente novamente.</p>';
+    return;
+  }
+
+  produtos=data.map(p=>({
+    ...p,
+    preco:p.preco===null?null:Number(p.preco),
+    estoque:Number(p.estoque)
+  }));
+
+  mostrarProdutos();
+}
 function moeda(v){return Number(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}
 function escapar(t){return String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 
@@ -273,7 +290,7 @@ function editarProduto(id){const p=produtos.find(x=>x.id===id);if(!p)return;idEm
 function excluirProduto(id){const p=produtos.find(x=>x.id===id);if(!p||!confirm("Deseja realmente excluir a peça "+p.codigo+"?"))return;produtos=produtos.filter(x=>x.id!==id);carrinho=carrinho.filter(x=>x.id!==id);salvarProdutos();salvarCarrinho();mostrarProdutos();mostrarListaAdmin();atualizarContador()}
 function limparFormulario(){idEmEdicao=null;document.getElementById("form-produto").reset();document.getElementById("produto-estoque").value=0;document.getElementById("titulo-formulario").textContent="Cadastrar ou editar peça";document.getElementById("botao-salvar").textContent="Salvar peça"}
 
-mostrarProdutos();
+carregarProdutosSupabase();
 atualizarContador();
 
 async function iniciarSessao(){
